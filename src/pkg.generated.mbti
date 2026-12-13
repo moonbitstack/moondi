@@ -1,0 +1,135 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondi"
+
+import {
+  "moonbitlang/core/debug",
+}
+
+// Values
+pub fn di_module() -> Module
+
+#callsite(autofill(loc))
+pub fn[T] key(String, qualifier? : Qualifier, loc~ : SourceLoc) -> Key[T]
+
+pub fn lifetime_rank(Lifetime) -> Int32
+
+pub fn[K, V] map_key(String) -> MapKey[K, V]
+
+pub fn[T] set_key(String) -> SetKey[T]
+
+// Errors
+#non_exhaustive
+#derive(@debug.Debug)
+pub(all) suberror DiError {
+  MissingBinding(key~ : String, loc~ : SourceLoc)
+  CircularDependency(chain~ : Array[String], loc~ : SourceLoc)
+  CaptiveDependency(holder~ : String, holder_life~ : Lifetime, captive~ : String, captive_life~ : Lifetime, loc~ : SourceLoc)
+  AsyncInSyncResolve(key~ : String, loc~ : SourceLoc)
+  HookFailed(phase~ : String, key~ : String, cause~ : Error)
+}
+pub impl Show for DiError
+
+// Types and methods
+pub(all) struct AsyncProvider[T] {
+  lifetime : Lifetime
+  deps : Array[String]
+  build : async (Scope) -> T
+  teardown : async (T, Error?) -> Unit
+}
+
+pub struct Container {
+  // private fields
+}
+pub fn Container::of(Array[Module]) -> Self raise DiError
+pub fn Container::open_scope(Self) -> Scope
+pub fn[R] Container::run(Self, (Scope) -> R raise) -> R raise
+pub async fn[R] Container::run_async(Self, async (Scope) -> R) -> R
+pub async fn Container::start(Self) -> Unit
+pub async fn Container::stop(Self, failure? : Error) -> Unit
+#callsite(autofill(loc))
+pub fn[T] Container::with_override(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, teardown? : (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T] Container::with_value(Self, Key[T], T, loc~ : SourceLoc) -> Self
+
+pub struct Key[T] {
+  // private fields
+}
+pub fn[T] Key::id(Self[T]) -> Int32
+pub fn[T] Key::label(Self[T]) -> String
+pub fn[T] Key::name(Self[T]) -> String
+#callsite(autofill(loc))
+pub fn[T] Key::new(String, qualifier? : Qualifier, loc~ : SourceLoc) -> Self[T]
+pub fn[T] Key::qualifier(Self[T]) -> Qualifier
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum Lifetime {
+  Singleton
+  Scoped
+  Transient
+}
+
+pub struct MapKey[K, V] {
+  // private fields
+}
+pub fn[K, V] MapKey::id(Self[K, V]) -> Int32
+pub fn[K, V] MapKey::name(Self[K, V]) -> String
+pub fn[K, V] MapKey::new(String) -> Self[K, V]
+
+pub struct Module {
+  // private fields
+}
+pub fn Module::check(Self) -> Unit raise DiError
+pub fn[T] Module::decorate(Self, Key[T], (T, Scope) -> T raise) -> Self
+pub fn[K : Hash + Eq, V] Module::into_map(Self, MapKey[K, V], K, (Scope) -> V raise) -> Self
+pub fn[T] Module::into_set(Self, SetKey[T], (Scope) -> T raise) -> Self
+pub fn Module::new() -> Self
+pub fn Module::on_start(Self, String, async (Scope) -> Unit) -> Self
+pub fn Module::on_stop(Self, String, async (Error?) -> Unit) -> Self
+#callsite(autofill(loc))
+pub fn[T] Module::provide(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, deps? : Array[Int32], teardown? : (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T] Module::provide_async(Self, Key[T], async (Scope) -> T, lifetime? : Lifetime, deps? : Array[Int32], teardown? : async (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
+pub fn Module::to_dot(Self) -> String
+pub fn Module::to_graph_json(Self) -> String
+pub impl Add for Module
+
+pub(all) struct Provider[T] {
+  lifetime : Lifetime
+  deps : Array[String]
+  build : (Scope) -> T raise
+  teardown : (T, Error?) -> Unit
+}
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum Qualifier {
+  Default
+  Named(String)
+  Tagged(String)
+}
+
+pub struct Scope {
+  // private fields
+}
+#alias("_[_]")
+pub fn[T] Scope::at(Self, Key[T]) -> T raise
+pub fn Scope::close(Self, failure? : Error) -> Unit
+pub async fn Scope::close_async(Self, failure? : Error) -> Unit
+#callsite(autofill(loc))
+pub fn[T] Scope::get(Self, Key[T], loc~ : SourceLoc) -> T raise
+#callsite(autofill(loc))
+pub async fn[T] Scope::get_async(Self, Key[T], loc~ : SourceLoc) -> T
+pub fn[K : Hash + Eq, V] Scope::get_map(Self, MapKey[K, V]) -> Map[K, V] raise
+pub fn[T] Scope::get_set(Self, SetKey[T]) -> Array[T] raise
+pub fn[T] Scope::try_get(Self, Key[T]) -> T?
+
+pub struct SetKey[T] {
+  // private fields
+}
+pub fn[T] SetKey::id(Self[T]) -> Int32
+pub fn[T] SetKey::name(Self[T]) -> String
+pub fn[T] SetKey::new(String) -> Self[T]
+
+// Type aliases
+pub type Decorator[T] = (T, Scope) -> T raise
+
+// Traits
