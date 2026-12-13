@@ -8,6 +8,8 @@ pub fn check_scope_nesting(Int32, Int32) -> Bool
 
 pub fn lifetime_rank(Int32) -> Int32
 
+pub fn normalize_rank(Int32) -> Int32
+
 // Errors
 
 // Types and methods
