@@ -9,7 +9,7 @@ description: "Build type-safe dependency injection containers, lifecycle scopes,
 moon add moonbitstack/moondi
 ```
 
-Type-safe heterogeneous DI container with `Singleton` / `Scoped` / `Transient` lifetimes, error-aware LIFO teardown, `on_start` / `on_stop` lifecycle hooks, and `with_override` test doubles.
+Type-safe heterogeneous DI container with `Singleton` / `Scoped` / `Transient` lifetimes, error-aware LIFO teardown, `on_start` / `on_stop` lifecycle hooks, multi-bindings, `with_value` / `with_override` test doubles, and formal lifetime laws (`moon prove src/laws`).
 
 ## Heterogeneous keys and scopes
 
@@ -33,3 +33,9 @@ test "moondi test override" {
   assert_eq(fake.run(s => s[clock_key]), 42L)
 }
 ```
+
+## Formal lifetime invariants
+
+`moonbitstack/moondi/laws` encodes pure lifetime-ordering invariants verified by `moon prove src/laws`:
+- `Singleton` (rank 0) <= `Scoped` (rank 1) <= `Transient` (rank 2)
+- Shorter-lived consumers may depend on longer-lived providers (`can_depend(inner, outer)`), preventing captive dependencies.

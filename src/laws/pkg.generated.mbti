@@ -1,0 +1,17 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "moonbitstack/moondi/laws"
+
+// Values
+pub fn can_depend(Int32, Int32) -> Bool
+
+pub fn check_scope_nesting(Int32, Int32) -> Bool
+
+pub fn lifetime_rank(Int32) -> Int32
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

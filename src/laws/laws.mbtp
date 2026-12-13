@@ -1,0 +1,3 @@
+predicate valid_rank(r : Int) {
+  r >= 0 && r <= 2
+}
