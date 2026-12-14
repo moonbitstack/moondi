@@ -1,6 +1,6 @@
 name = "moonbitstack/moondi"
 
-version = "0.0.2"
+version = "0.0.3"
 
 import {
   "moonbitstack/moonast@0.3.3",

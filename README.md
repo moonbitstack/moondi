@@ -20,3 +20,9 @@ test "moondi quick start" {
   assert_eq(port, 8080)
 }
 ```
+
+## Conformance
+
+- **Cycle & captive-dependency detection**: `Module::check()` and `cmd/di` reject circular graphs, missing bindings, and `Singleton` providers capturing `Scoped` dependencies.
+- **Concurrent & lifecycle invariants**: 100-coroutine async singleflight (`get_async`), LIFO error-aware teardown (`close(failure?)`), and topological `on_start` / `on_stop` hooks pass across `wasm`, `wasm-gc`, `js`, and `native`.
+- **Formal verification**: `moon prove src/laws` verifies pure lifetime-ordering laws (`can_depend`, `normalize_rank`) against Z3 in CI.
