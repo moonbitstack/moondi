@@ -1,7 +1,8 @@
 import {
   "moonbitlang/core/debug",
+  "moonbitlang/async",
 }
 
-import {
-  "moonbitlang/async",
-} for "test"
+options(
+  targets: { "moondi_async_test.mbt": [ "not", "wasm-gc" ] },
+)

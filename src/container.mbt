@@ -4,11 +4,19 @@ priv struct CachedEntry {
 }
 
 ///|
+priv struct InFlightEntry {
+  mut done : Bool
+  mut deliver : (() -> Unit)?
+  mut err : Error?
+}
+
+///|
 /// Compiled dependency container managing singleton cache, test overrides, and lifecycle hooks.
 pub struct Container {
   priv mod : Module
   priv overrides : Map[Int32, ErasedBinding]
   priv singletons : Map[Int32, CachedEntry]
+  priv singleton_in_flight : Map[Int32, InFlightEntry]
   priv singleton_teardowns : Array[(Error?) -> Unit]
   priv singleton_async_teardowns : Array[async (Error?) -> Unit]
 }
@@ -25,6 +33,7 @@ pub fn Container::of(modules : Array[Module]) -> Container raise DiError {
     mod: merged,
     overrides: Map([]),
     singletons: Map([]),
+    singleton_in_flight: Map([]),
     singleton_teardowns: [],
     singleton_async_teardowns: [],
   }
@@ -41,6 +50,7 @@ fn Container::clone_for_override(self : Container) -> Container {
     mod: self.mod,
     overrides,
     singletons: Map([]),
+    singleton_in_flight: Map([]),
     singleton_teardowns: [],
     singleton_async_teardowns: [],
   }
@@ -126,6 +136,7 @@ pub fn Container::open_scope(self : Container) -> Scope {
   {
     container: self,
     cache: Map([]),
+    in_flight: Map([]),
     building: [],
     teardowns: [],
     async_teardowns: [],

@@ -97,6 +97,9 @@ jobs:
         run: |
           moon test --target all
           moon build src/cmd/di --target native
+          for ex in 01_basic 02_scopes 03_overrides 04_multibindings 05_lifecycle 06_async_singleflight 07_codegen_annotated; do
+            moon run "src/examples/$ex" --target native
+          done
 
       - name: formal proof (moon prove)
         run: |

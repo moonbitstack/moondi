@@ -4,10 +4,11 @@ Type-safe heterogeneous dependency injection container, lifecycle scopes, and co
 
 ## Features
 
-- **Zero-`Any` heterogeneous keys**: `Key[T]`, `SetKey[T]`, `MapKey[K, V]` backed by type-safe delivery slots across `wasm`, `wasm-gc`, `js`, and `native`.
+- **Zero-`Any` heterogeneous keys**: `Key[T]`, `Qualifier` (`Default`, `Named`, `Tagged`), `SetKey[T]`, and `MapKey[K, V]` backed by type-safe delivery slots across `wasm`, `wasm-gc`, `js`, and `native`.
 - **Lifecycle & scopes**: `Singleton`, `Scoped`, `Transient`, error-aware LIFO teardown (`close(failure?)`), and `on_start` / `on_stop` topological hooks.
-- **Static graph safety**: `Module::check()` and `#di.provide` reject missing bindings, circular dependencies, and captive dependencies (`Singleton` capturing `Scoped`).
-- **Ergonomic testing**: `Container::with_override` and `Container::with_value` swap implementations without changing callers.
+- **Async singleflight**: `provide_async` + `scope.get_async(key)` deduplicates concurrent initialization of the same key within a scope.
+- **Decorators & overrides**: `Module::decorate` wraps existing bindings cleanly; `Container::with_override` and `Container::with_value` swap implementations in tests without changing callers.
+- **Static graph safety & codegen**: `Module::check()` and `cmd/di` (`#di.provide`) reject missing bindings, circular dependencies, and captive dependencies (`Singleton` capturing `Scoped`), and export DOT/JSON graphs (`to_dot`, `to_graph_json`).
 
 ## Quick start
 
@@ -20,6 +21,18 @@ test "moondi quick start" {
   assert_eq(port, 8080)
 }
 ```
+
+## Examples
+
+| Example | Topic |
+|:--|:--|
+| `src/examples/01_basic` | Singleton bindings and `Container::run` |
+| `src/examples/02_scopes` | `Scoped` per-request isolation |
+| `src/examples/03_overrides` | `Container::with_value` test doubles |
+| `src/examples/04_multibindings` | `SetKey`, `MapKey`, and `Module::decorate` |
+| `src/examples/05_lifecycle` | `on_start`, `on_stop`, and error-aware LIFO teardown |
+| `src/examples/06_async_singleflight` | `provide_async` and concurrent `get_async` singleflight |
+| `src/examples/07_codegen_annotated` | `#di.provide` declarative annotations and `Module::check` |
 
 ## Conformance
 

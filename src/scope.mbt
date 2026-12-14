@@ -3,6 +3,7 @@
 pub struct Scope {
   priv container : Container
   priv cache : Map[Int32, CachedEntry]
+  priv in_flight : Map[Int32, InFlightEntry]
   priv building : Array[(Int32, String, Lifetime)]
   priv teardowns : Array[(Error?) -> Unit]
   priv async_teardowns : Array[async (Error?) -> Unit]
@@ -93,6 +94,25 @@ fn Scope::resolve_sync_erased(
 }
 
 ///|
+async fn Scope::await_in_flight(
+  flight : InFlightEntry,
+  key_id : Int32,
+  label : String,
+  loc : SourceLoc,
+) -> () -> Unit {
+  while !flight.done {
+    @async.pause()
+  }
+  if flight.err is Some(err) {
+    raise err
+  }
+  match flight.deliver {
+    Some(deliver) => deliver
+    None => raise MissingBinding(key=label + "#" + key_id.to_string(), loc~)
+  }
+}
+
+///|
 async fn Scope::resolve_async_erased(
   self : Scope,
   key_id : Int32,
@@ -102,15 +122,36 @@ async fn Scope::resolve_async_erased(
   guard self.container.resolve_binding(key_id) is Some(b) else {
     raise MissingBinding(key=label, loc~)
   }
-  match b.lifetime {
-    Singleton =>
+  let flight_table : Map[Int32, InFlightEntry]? = match b.lifetime {
+    Singleton => {
       if self.container.singletons.get(key_id) is Some(entry) {
         return entry.deliver
       }
-    Scoped => if self.cache.get(key_id) is Some(entry) { return entry.deliver }
-    Transient => ()
+      if self.container.singleton_in_flight.get(key_id) is Some(flight) {
+        return Scope::await_in_flight(flight, key_id, label, loc)
+      }
+      Some(self.container.singleton_in_flight)
+    }
+    Scoped => {
+      if self.cache.get(key_id) is Some(entry) {
+        return entry.deliver
+      }
+      if self.in_flight.get(key_id) is Some(flight) {
+        return Scope::await_in_flight(flight, key_id, label, loc)
+      }
+      Some(self.in_flight)
+    }
+    Transient => None
   }
   self.check_cycle_and_captive(b, loc)
+  let flight : InFlightEntry? = match flight_table {
+    Some(tbl) => {
+      let f : InFlightEntry = { done: false, deliver: None, err: None, }
+      tbl[key_id] = f
+      Some(f)
+    }
+    None => None
+  }
   self.building.push((b.key_id, b.label, b.lifetime))
   let built : Result[(() -> Unit, async (Error?) -> Unit), Error] = Ok(
     (b.build_async)(self),
@@ -120,7 +161,16 @@ async fn Scope::resolve_async_erased(
   let _ = self.building.pop()
   let (deliver0, td) = match built {
     Ok(pair) => pair
-    Err(err) => raise err
+    Err(err) => {
+      if flight_table is Some(tbl) {
+        tbl.remove(key_id)
+      }
+      if flight is Some(f) {
+        f.err = Some(err)
+        f.done = true
+      }
+      raise err
+    }
   }
   let mut deliver = deliver0
   if !self.container.overrides.contains(key_id) {
@@ -140,6 +190,13 @@ async fn Scope::resolve_async_erased(
       self.async_teardowns.push(td)
     }
     Transient => self.async_teardowns.push(td)
+  }
+  if flight_table is Some(tbl) {
+    tbl.remove(key_id)
+  }
+  if flight is Some(f) {
+    f.deliver = Some(deliver)
+    f.done = true
   }
   deliver
 }

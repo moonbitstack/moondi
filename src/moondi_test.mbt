@@ -138,28 +138,3 @@ test "DOT and JSON graph export" {
   assert_true(js.contains("\"nodes\":["))
   assert_true(js.contains("\"edges\":["))
 }
-
-///|
-async test "async provider and topological OnStart/OnStop lifecycle hooks" {
-  let events : Array[String] = []
-  let cfg : @moondi.Key[String] = @moondi.key("cfg")
-  let m = @moondi.di_module()
-    .provide_async(
-      cfg,
-      _s => {
-        events.push("build_cfg")
-        "prod"
-      },
-      lifetime=Singleton,
-      teardown=(_v, _e) => events.push("td_cfg"),
-    )
-    .on_start("init", s => {
-      let c = s.get_async(cfg)
-      events.push("start:\{c}")
-    })
-    .on_stop("shutdown", _err => events.push("stop"))
-  let c = @moondi.Container::of([m])
-  c.start()
-  c.stop()
-  assert_eq(events, ["build_cfg", "start:prod", "stop", "td_cfg"])
-}

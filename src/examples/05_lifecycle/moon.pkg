@@ -1,0 +1,6 @@
+import {
+  "moonbitstack/moondi",
+  "moonbitlang/async",
+}
+
+pkgtype(kind: "executable")
