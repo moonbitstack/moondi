@@ -72,9 +72,13 @@ jobs:
             pipx run --spec skills-ref agentskills validate "$dir"
           done
 
-      - name: the code in the docs compiles
+      - name: the docs are generated, valid, and their snippets compile
         if: runner.os == 'Linux'
-        run: python3 scripts/check_snippets.py
+        run: |
+          python3 scripts/gen_api.py
+          python3 scripts/check_site.py
+          python3 scripts/check_snippets.py
+          git -c core.autocrlf=false diff --exit-code docs/api.html
 
   conformance:
     runs-on: ubuntu-26.04
@@ -82,6 +86,10 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: lts/*
 
       - name: install-unix
         run: |
@@ -100,6 +108,11 @@ jobs:
           for ex in 01_basic 02_scopes 03_overrides 04_multibindings 05_lifecycle 06_async_singleflight 07_codegen_annotated; do
             moon run "src/examples/$ex" --target native
           done
+
+      - name: browser demo engine smoke test
+        run: |
+          moon build --target js --release src/examples/browser
+          node scripts/check_demo.mjs _build/js/release/build/examples/browser/browser.js
 
       - name: formal proof (moon prove)
         run: |
