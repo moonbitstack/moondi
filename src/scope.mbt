@@ -1,5 +1,7 @@
 ///|
 /// Request/task/test-case dependency resolution scope with LIFO error-aware teardown.
+/// Scopes cache `Scoped` bindings, create and tear down `Transient` values, and record
+/// cleanup callbacks for `close` or `close_async`.
 pub struct Scope {
   priv container : Container
   priv cache : Map[Int32, CachedEntry]
@@ -203,6 +205,7 @@ async fn Scope::resolve_async_erased(
 
 ///|
 /// Resolve a service synchronously (`scope[key]` subscript syntax supported via `#alias("_[_]")`).
+/// `k` is the typed key to resolve; raises `DiError` when the binding is missing or invalid.
 #alias("_[_]")
 pub fn[T] Scope::at(self : Scope, k : Key[T]) -> T raise {
   self.get(k, loc=k.loc)
@@ -210,6 +213,7 @@ pub fn[T] Scope::at(self : Scope, k : Key[T]) -> T raise {
 
 ///|
 /// Resolve a service synchronously with callsite location diagnostics.
+/// `k` is the typed key; `loc` is filled with the call site for error reporting.
 #callsite(autofill(loc))
 pub fn[T] Scope::get(self : Scope, k : Key[T], loc~ : SourceLoc) -> T raise {
   let deliver = self.resolve_sync_erased(k.id, k.label(), loc)
@@ -223,6 +227,7 @@ pub fn[T] Scope::get(self : Scope, k : Key[T], loc~ : SourceLoc) -> T raise {
 
 ///|
 /// Try resolving a service synchronously, returning `None` if unbound or failed.
+/// `k` is the typed key; errors from construction are swallowed.
 pub fn[T] Scope::try_get(self : Scope, k : Key[T]) -> T? {
   let res : Result[T, Error] = Ok(self.get(k)) catch { _ => return None }
   match res {
@@ -233,6 +238,8 @@ pub fn[T] Scope::try_get(self : Scope, k : Key[T]) -> T? {
 
 ///|
 /// Resolve a service asynchronously (supports both async and sync providers).
+/// `k` is the typed key; `loc` is filled with the call site. Concurrent resolutions of
+/// the same scoped key share one in-flight build.
 #callsite(autofill(loc))
 pub async fn[T] Scope::get_async(
   self : Scope,
@@ -250,6 +257,7 @@ pub async fn[T] Scope::get_async(
 
 ///|
 /// Resolve all elements registered under a `SetKey[T]`.
+/// `sk` is the set key; elements are built in declaration order.
 pub fn[T] Scope::get_set(self : Scope, sk : SetKey[T]) -> Array[T] raise {
   let acc : Array[T] = []
   sk.slot.val = Some(acc)
@@ -264,6 +272,7 @@ pub fn[T] Scope::get_set(self : Scope, sk : SetKey[T]) -> Array[T] raise {
 
 ///|
 /// Resolve all key-value entries registered under a `MapKey[K, V]`.
+/// `mk` is the map key; entries are built in declaration order.
 pub fn[K : Hash + Eq, V] Scope::get_map(
   self : Scope,
   mk : MapKey[K, V],
@@ -281,6 +290,7 @@ pub fn[K : Hash + Eq, V] Scope::get_map(
 
 ///|
 /// Run all scope teardowns in LIFO order and clear them.
+/// `failure` is passed to every teardown callback (`None` for commit, `Some(error)` for rollback).
 pub fn Scope::close(self : Scope, failure? : Error) -> Unit {
   for i = self.teardowns.length() - 1; i >= 0; i = i - 1 {
     self.teardowns[i](failure)
@@ -290,6 +300,7 @@ pub fn Scope::close(self : Scope, failure? : Error) -> Unit {
 
 ///|
 /// Run all async and sync scope teardowns in LIFO order and clear them.
+/// `failure` is passed to every teardown callback (`None` for commit, `Some(error)` for rollback).
 pub async fn Scope::close_async(self : Scope, failure? : Error) -> Unit {
   for i = self.async_teardowns.length() - 1; i >= 0; i = i - 1 {
     self.async_teardowns[i](failure)

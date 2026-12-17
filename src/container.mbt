@@ -12,6 +12,8 @@ priv struct InFlightEntry {
 
 ///|
 /// Compiled dependency container managing singleton cache, test overrides, and lifecycle hooks.
+/// Construct it with `Container::of`, run work in fresh scopes or `run`/`run_async`,
+/// and drive startup/shutdown with `start`/`stop`.
 pub struct Container {
   priv mod : Module
   priv overrides : Map[Int32, ErasedBinding]
@@ -23,6 +25,7 @@ pub struct Container {
 
 ///|
 /// Build and statically validate a container from an array of modules.
+/// `modules` are merged in order; raises `DiError` if the merged graph is invalid.
 pub fn Container::of(modules : Array[Module]) -> Container raise DiError {
   let mut merged = Module::new()
   for m in modules {
@@ -58,6 +61,8 @@ fn Container::clone_for_override(self : Container) -> Container {
 
 ///|
 /// Return a container with `k` overridden by a custom factory (ideal for test doubles).
+/// `k` is the overridden key, `fake` builds the replacement from a scope, `lifetime`
+/// controls its caching, and `teardown` receives the scope outcome. Returns a fresh container.
 #callsite(autofill(loc))
 pub fn[T] Container::with_override(
   self : Container,
@@ -74,6 +79,7 @@ pub fn[T] Container::with_override(
 
 ///|
 /// Return a container with `k` bound to a fixed constant value.
+/// `k` is the overridden key and `val` is returned on every resolution. Returns a fresh container.
 #callsite(autofill(loc))
 pub fn[T] Container::with_value(
   self : Container,
@@ -97,6 +103,7 @@ fn Container::resolve_binding(
 
 ///|
 /// Run all registered `on_start` hooks in order inside a startup scope.
+/// The startup scope is closed afterwards; hook failures are propagated.
 pub async fn Container::start(self : Container) -> Unit {
   let scope = self.open_scope()
   let mut caught : Error? = None
@@ -116,6 +123,8 @@ pub async fn Container::start(self : Container) -> Unit {
 
 ///|
 /// Run all `on_stop` hooks and singleton teardowns in reverse (LIFO) order.
+/// `failure` is forwarded to `on_stop` hooks and teardowns so they can distinguish
+/// a clean shutdown (`None`) from an unwind (`Some(error)`).
 pub async fn Container::stop(self : Container, failure? : Error) -> Unit {
   for i = self.mod.stop_hooks.length() - 1; i >= 0; i = i - 1 {
     (self.mod.stop_hooks[i].run)(failure)
@@ -132,6 +141,7 @@ pub async fn Container::stop(self : Container, failure? : Error) -> Unit {
 
 ///|
 /// Open a new request/task/test-case dependency scope.
+/// The caller owns the scope and must call `close` or `close_async`.
 pub fn Container::open_scope(self : Container) -> Scope {
   {
     container: self,
@@ -145,6 +155,7 @@ pub fn Container::open_scope(self : Container) -> Scope {
 
 ///|
 /// Run a synchronous function inside a fresh scope and automatically tear down in LIFO order.
+/// `body` receives the scope; teardown receives `Some(error)` if `body` raises.
 pub fn[R] Container::run(
   self : Container,
   body : (Scope) -> R raise,
@@ -165,6 +176,7 @@ pub fn[R] Container::run(
 
 ///|
 /// Run an asynchronous function inside a fresh scope and automatically tear down in LIFO order.
+/// `body` receives the scope; teardown receives `Some(error)` if `body` raises.
 pub async fn[R] Container::run_async(
   self : Container,
   body : async (Scope) -> R,

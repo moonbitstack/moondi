@@ -1,5 +1,7 @@
 ///|
 /// Synchronous dependency provider with optional error-aware teardown.
+/// `lifetime` controls caching, `deps` lists declared dependency key labels, `build`
+/// constructs the value from a scope, and `teardown` releases it with the scope outcome.
 pub(all) struct Provider[T] {
   lifetime : Lifetime
   deps : Array[String]
@@ -9,6 +11,8 @@ pub(all) struct Provider[T] {
 
 ///|
 /// Asynchronous dependency provider with optional error-aware teardown.
+/// `lifetime` controls caching, `deps` lists declared dependency key labels, `build`
+/// constructs the value asynchronously, and `teardown` releases it with the scope outcome.
 pub(all) struct AsyncProvider[T] {
   lifetime : Lifetime
   deps : Array[String]
@@ -18,6 +22,7 @@ pub(all) struct AsyncProvider[T] {
 
 ///|
 /// Isomorphic service decorator wrapping a built instance before caching.
+/// Receives the raw value and the active scope, and returns the decorated value.
 pub type Decorator[T] = (T, Scope) -> T raise
 
 ///|
@@ -43,6 +48,7 @@ priv struct ErasedStopHook {
 
 ///|
 /// Declarative dependency injection module supporting `+` composition and static validation.
+/// Modules hold providers, decorators, multi-binding contributions, and lifecycle hooks.
 pub struct Module {
   priv bindings : Map[Int32, ErasedBinding]
   priv order : Array[Int32]
@@ -104,6 +110,7 @@ fn Module::clone(self : Module) -> Module {
 
 ///|
 /// Compose two modules into a new module; later bindings override earlier ones for the same key.
+/// `self` is the left module, `other` is appended on the right; both are left unchanged.
 pub impl Add for Module with fn add(self, other) {
   let out = self.clone()
   for id in other.order {
@@ -196,6 +203,9 @@ fn[T] make_sync_binding(
 
 ///|
 /// Register a synchronous provider on this module.
+/// `k` is the target key, `build` constructs the value from a scope, `lifetime` selects
+/// caching (default `Scoped`), `deps` declares dependency key ids for static checks, and
+/// `teardown` runs when the owning scope closes. Returns a new module.
 #callsite(autofill(loc))
 pub fn[T] Module::provide(
   self : Module,
@@ -218,6 +228,9 @@ pub fn[T] Module::provide(
 
 ///|
 /// Register an asynchronous provider on this module.
+/// `k` is the target key, `build` constructs the value asynchronously, `lifetime` selects
+/// caching (default `Scoped`), `deps` declares dependency key ids for static checks, and
+/// `teardown` runs asynchronously when the owning scope closes. Returns a new module.
 #callsite(autofill(loc))
 pub fn[T] Module::provide_async(
   self : Module,
@@ -256,6 +269,7 @@ pub fn[T] Module::provide_async(
 
 ///|
 /// Contribute a value to a set multi-binding.
+/// `sk` is the set key and `build` produces one element from the active scope.
 pub fn[T] Module::into_set(
   self : Module,
   sk : SetKey[T],
@@ -282,6 +296,7 @@ pub fn[T] Module::into_set(
 
 ///|
 /// Contribute a key-value entry to a map multi-binding.
+/// `mk` is the map key, `entry_key` is the map entry key, and `build` produces the entry value.
 pub fn[K : Hash + Eq, V] Module::into_map(
   self : Module,
   mk : MapKey[K, V],
@@ -309,6 +324,7 @@ pub fn[K : Hash + Eq, V] Module::into_map(
 
 ///|
 /// Wrap an existing binding with an isomorphic decorator.
+/// `k` selects the binding and `wrap` transforms the built value before it is cached.
 pub fn[T] Module::decorate(
   self : Module,
   k : Key[T],
@@ -337,6 +353,7 @@ pub fn[T] Module::decorate(
 
 ///|
 /// Register a startup lifecycle hook executed in module order.
+/// `_name` is a descriptive hook label and `hook` receives the startup scope.
 pub fn Module::on_start(
   self : Module,
   _name : String,
@@ -349,6 +366,7 @@ pub fn Module::on_start(
 
 ///|
 /// Register a shutdown lifecycle hook executed in reverse order.
+/// `_name` is a descriptive hook label and `hook` receives the optional failure cause.
 pub fn Module::on_stop(
   self : Module,
   _name : String,
@@ -361,6 +379,7 @@ pub fn Module::on_stop(
 
 ///|
 /// Statically validate the declared dependency graph for missing bindings, cycles, and captive dependencies.
+/// Raises `MissingBinding`, `CaptiveDependency`, or `CircularDependency` with the declaration location.
 pub fn Module::check(self : Module) -> Unit raise DiError {
   // 1. Check declared dependency edges for missing bindings and captive dependencies.
   for id in self.order {
@@ -409,6 +428,7 @@ pub fn Module::check(self : Module) -> Unit raise DiError {
 
 ///|
 /// Export the module dependency graph in Graphviz DOT format.
+/// Nodes are labelled with key labels and lifetimes; edges point from holder to dependency.
 pub fn Module::to_dot(self : Module) -> String {
   let sb = StringBuilder()
   sb.write_string("digraph moondi {\n")
@@ -432,6 +452,7 @@ pub fn Module::to_dot(self : Module) -> String {
 
 ///|
 /// Export the module dependency graph in JSON format.
+/// Returns an object with `nodes` (`id`, `label`, `lifetime`) and `edges` (`from`, `to`).
 pub fn Module::to_graph_json(self : Module) -> String {
   let sb = StringBuilder()
   sb.write_string("{\"nodes\":[")
