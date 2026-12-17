@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e3d5">
+  <meta name="description" content="A progressive guide to moondi: typed keys, qualifiers, lifetimes, multi-bindings, decorators, async singleflight, lifecycle hooks, test doubles and static DAG checks.">
+  <title>Guide · moondi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2096%2096'%3E%3Cpath%20d='M64%2013%20L64%2078'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M64%2030%20C44%2030%2019%2037%2019%2054%20C19%2072%2044%2082%2064%2078'%20fill='none'%20stroke='%25232D8D85'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M82%2037%20L82%2082'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Ccircle%20cx='82'%20cy='18'%20r='6'%20fill='%2523C97A3C'/%3E%3C/svg%3E">
+  <script>
+      (function () {
+        try {
+          var m = sessionStorage.getItem("moondi:theme") || "system";
+          var tone = "light";
+          if (m === "light") tone = "light";
+          else if (m === "dark") tone = "dark";
+          else if (m === "scheduled") {
+            var z = sessionStorage.getItem("moondi:tz");
+            var h = +new Intl.DateTimeFormat("en-US", { timeZone: z || undefined, hour: "2-digit", hourCycle: "h23" }).format(new Date());
+            tone = (h >= 7 && h < 19) ? "light" : "dark";
+          } else {
+            tone = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", tone);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" data-engine="engine/moondi.js" defer></script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="moondi home">
+        <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">moondi</span>
+          <span class="brand-sub">type-safe dependency wiring</span>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a><a class="nav-link is-active" href="guide.html" aria-current="page">Guide</a><a class="nav-link" href="demo.html">Bench</a><a class="nav-link" href="api.html">API</a><a class="nav-link nav-icon" href="https://github.com/moonbitstack/moondi" aria-label="moondi on GitHub" title="moondi on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.7.6.6 5.7.6 12c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.2 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.8-5.8 7.8-10.8C23.4 5.7 18.3.6 12 .6z"/></svg></a>
+        <div class="theme-dial">
+          <button class="dial-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Lighting mode">
+            <span class="dial-led" aria-hidden="true"></span>
+            <span class="dial-label">system</span>
+          </button>
+          <div class="dial-menu" id="theme-menu" role="group" aria-label="Lighting mode" hidden>
+            <div class="dial-title"><span>LIGHTING CIRCUIT</span><span>4-POS</span></div>
+            <div class="dial-options">
+              <button class="dial-option" type="button" data-mode="system" aria-pressed="true"><b>System</b><span>follow OS</span></button>
+              <button class="dial-option" type="button" data-mode="light" aria-pressed="false"><b>Light</b><span>enamel</span></button>
+              <button class="dial-option" type="button" data-mode="dark" aria-pressed="false"><b>Dark</b><span>graphite</span></button>
+              <button class="dial-option" type="button" data-mode="scheduled" aria-pressed="false"><b>Scheduled</b><span>07-19 light</span></button>
+            </div>
+            <div class="tz-row" hidden>
+              <label for="tz-input">IANA timezone</label>
+              <input class="tz-input" id="tz-input" type="text" value="UTC" spellcheck="false" autocomplete="off" aria-label="IANA timezone">
+            </div>
+            <p class="dial-hint">Manual lighting choices stay in this tab for the session; refresh follows the system again.</p>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+
+    <div class="wrap guide-layout">
+      <aside class="toc" aria-label="Guide contents">
+        <div class="toc-panel plate">
+          <div class="toc-title"><span>WIRING MANUAL</span><span>8 STEPS</span></div>
+          <ol class="toc-list">
+            <li><a href="#install"><span>01</span>Install and open a container</a></li>
+            <li><a href="#keys"><span>02</span>Keys and declared deps</a></li>
+            <li><a href="#scopes"><span>03</span>Scopes and lifetimes</a></li>
+            <li><a href="#multibindings"><span>04</span>Multi-bindings and decorators</a></li>
+            <li><a href="#async"><span>05</span>Async and singleflight</a></li>
+            <li><a href="#lifecycle"><span>06</span>Lifecycle and teardown</a></li>
+            <li><a href="#tests"><span>07</span>Test doubles</a></li>
+            <li><a href="#static"><span>08</span>Static checks and DOT</a></li>
+          </ol>
+        </div>
+      </aside>
+      <div class="guide-main">
+        <div class="guide-intro">
+          <span class="kicker">Guide</span>
+          <h1>From key to closed scope</h1>
+          <p class="lead">A progressive tour of moondi: start with one binding, add qualifiers and lifetimes, wire multi-bindings and decorators, use async providers and lifecycle hooks, then validate the whole graph before it runs.</p>
+        </div>
+        <section class="step" id="install">
+          <div class="step-head"><span class="step-num">STEP 01</span><h2>Install and open a container</h2></div>
+          <p>Add the module to <code>moon.mod</code> and import <code>moonbitstack/moondi</code> in the package that declares your services. <code>Container::of</code> validates the merged modules when the container is built; <code>run</code> opens a fresh scope, runs your function and tears the scope down afterwards.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">terminal</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="bash"><code>moon add moonbitstack/moondi</code></pre>
+        </div>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">quick_start.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let port_key : @moondi.Key[Int] = @moondi.key("port")
+let mod_ = @moondi.di_module().provide(port_key, _ =&gt; 8080, lifetime=Singleton)
+let container = @moondi.Container::of([mod_])
+let port = container.run(scope =&gt; scope[port_key])
+assert_eq(port, 8080)
+println("port=\{port}")</code></pre>
+        </div>
+        <span class="output-label">output</span>
+        <pre class="output"><code>port=8080</code></pre>
+        </section>
+        <section class="step" id="keys">
+          <div class="step-head"><span class="step-num">STEP 02</span><h2>Keys, qualifiers and declared dependencies</h2></div>
+          <p>A key is a typed handle. Its runtime identity is a numeric id, so a missing binding is reported with the key label and the call site. Pass <code>deps</code> with the key ids a provider reads so <code>Module::check()</code> can verify the graph without executing providers.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">keys_and_providers.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let primary : @moondi.Key[String] = @moondi.key("db", qualifier=Named("primary"))
+let replica : @moondi.Key[String] = @moondi.key("db", qualifier=Named("replica"))
+let cfg : @moondi.Key[String] = @moondi.key("cfg")
+let modules = @moondi.di_module()
+  .provide(cfg, _ =&gt; "eu-west", lifetime=Singleton)
+  .provide(primary, scope =&gt; "pg://" + scope[cfg], deps=[cfg.id()])
+  .provide(replica, _ =&gt; "pg://read", lifetime=Singleton)
+let c = @moondi.Container::of([modules])
+c.run(scope =&gt; {
+  assert_eq(scope[primary], "pg://eu-west")
+  assert_eq(scope[replica], "pg://read")
+  assert_eq(primary.label(), "db#primary")
+  assert_eq(replica.label(), "db#replica")
+  println("primary=\{scope[primary]}, replica=\{scope[replica]}")
+})</code></pre>
+        </div>
+        <span class="output-label">output</span>
+        <pre class="output"><code>primary=pg://eu-west, replica=pg://read</code></pre>
+        </section>
+        <section class="step" id="scopes">
+          <div class="step-head"><span class="step-num">STEP 03</span><h2>Scopes and the three lifetimes</h2></div>
+          <p>A <code>Scoped</code> binding is built once per scope and cached there; a second scope builds again. A <code>Transient</code> binding builds on every resolution. <code>Singleton</code> builds once per container and is shared by every scope.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">scopes.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let counter : Ref[Int] = { val: 0 }
+let call_id : @moondi.Key[Int] = @moondi.key("call_id")
+let scoped_mod = @moondi.di_module().provide(
+  call_id,
+  _ =&gt; {
+    counter.val = counter.val + 1
+    counter.val
+  },
+  lifetime=Scoped,
+)
+let c = @moondi.Container::of([scoped_mod])
+let first = c.run(scope =&gt; scope[call_id])
+let second = c.run(scope =&gt; scope[call_id])
+assert_eq(first, 1)
+assert_eq(second, 2)
+c.run(scope =&gt; {
+  let a = scope[call_id]
+  let b = scope[call_id]
+  assert_eq(a, 3)
+  assert_eq(b, 3)
+})
+let tick : Ref[Int] = { val: 0 }
+let tick_key : @moondi.Key[Int] = @moondi.key("tick")
+let transient_mod = @moondi.di_module().provide(
+  tick_key,
+  _ =&gt; {
+    tick.val = tick.val + 1
+    tick.val
+  },
+  lifetime=Transient,
+)
+let tc = @moondi.Container::of([transient_mod])
+tc.run(scope =&gt; {
+  let a = scope[tick_key]
+  let b = scope[tick_key]
+  assert_eq(a, 1)
+  assert_eq(b, 2)
+  println("scoped: \{first},\{second}; transient: \{a},\{b}")
+})</code></pre>
+        </div>
+        <span class="output-label">output</span>
+        <pre class="output"><code>scoped: 1,2; transient: 1,2</code></pre>
+        </section>
+        <section class="step" id="multibindings">
+          <div class="step-head"><span class="step-num">STEP 04</span><h2>Multi-bindings and decorators</h2></div>
+          <p><code>SetKey</code> collects contributions in declaration order and <code>MapKey</code> builds a key-value map from every module fragment. Modules compose with <code>+</code>; later bindings for the same key override earlier ones, while decorators accumulate in order.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">modules_and_decorators.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let hooks : @moondi.SetKey[String] = @moondi.set_key("hooks")
+let rates : @moondi.MapKey[String, Int] = @moondi.map_key("rates")
+let service : @moondi.Key[String] = @moondi.key("service")
+let m1 = @moondi.di_module()
+  .into_set(hooks, _ =&gt; "log")
+  .into_map(rates, "usd", _ =&gt; 1)
+  .provide(service, _ =&gt; "pay")
+let m2 = @moondi.di_module()
+  .into_set(hooks, _ =&gt; "trace")
+  .into_map(rates, "eur", _ =&gt; 2)
+  .decorate(service, (raw, _scope) =&gt; raw + "!")
+let c = @moondi.Container::of([m1 + m2])
+c.run(scope =&gt; {
+  let names = scope.get_set(hooks)
+  let table = scope.get_map(rates)
+  assert_eq(names, ["log", "trace"])
+  assert_eq(table.get("usd"), Some(1))
+  assert_eq(table.get("eur"), Some(2))
+  assert_eq(scope[service], "pay!")
+  println("hooks=\{names.join(",")}; service=\{scope[service]}")
+})</code></pre>
+        </div>
+        <span class="output-label">output</span>
+        <pre class="output"><code>hooks=log,trace; service=pay!</code></pre>
+        </section>
+        <section class="step" id="async">
+          <div class="step-head"><span class="step-num">STEP 05</span><h2>Async providers and singleflight</h2></div>
+          <p><code>provide_async</code> registers an asynchronous factory. When several tasks call <code>get_async</code> on the same scoped key concurrently, the scope runs the factory once and shares the delivered value with every waiter. Synchronous resolution of an async provider fails with <code>AsyncInSyncResolve</code>.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">async_singleflight.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let client_key : @moondi.Key[String] = @moondi.key("client")
+let builds : Ref[Int] = { val: 0 }
+let client_mod = @moondi.di_module().provide_async(
+  client_key,
+  _scope =&gt; {
+    builds.val = builds.val + 1
+    @async.sleep(5)
+    "client-v1"
+  },
+  lifetime=Scoped,
+)
+let c = @moondi.Container::of([client_mod])
+c.run_async(scope =&gt; {
+  let values = @async.all([
+    () =&gt; scope.get_async(client_key),
+    () =&gt; scope.get_async(client_key),
+    () =&gt; scope.get_async(client_key),
+  ])
+  assert_eq(builds.val, 1)
+  assert_eq(values, ["client-v1", "client-v1", "client-v1"])
+  println("builds=\{builds.val}; values=\{values.join(",")}")
+})</code></pre>
+        </div>
+        <span class="output-label">output</span>
+        <pre class="output"><code>builds=1; values=client-v1,client-v1,client-v1</code></pre>
+        </section>
+        <section class="step" id="lifecycle">
+          <div class="step-head"><span class="step-num">STEP 06</span><h2>Lifecycle hooks and error-aware teardown</h2></div>
+          <p><code>on_start</code> hooks run in module order inside a startup scope when <code>Container::start()</code> is called. <code>on_stop</code> hooks run in reverse order during <code>Container::stop()</code>. Every teardown callback receives the outcome: <code>Some(error)</code> when the scope unwinds, <code>None</code> on a clean close, and the same failure is forwarded to singleton teardown and stop hooks.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">lifecycle.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let log : Array[String] = []
+let db_key : @moondi.Key[String] = @moondi.key("db")
+let app_mod = @moondi.di_module()
+  .provide(
+    db_key,
+    _ =&gt; "pg://pool",
+    lifetime=Scoped,
+    teardown=(_, err) =&gt; {
+      let tag = if err is Some(_) { "rollback" } else { "commit" }
+      log.push("teardown:db(\{tag})")
+    },
+  )
+  .on_start("warm", _scope =&gt; log.push("start:warm"))
+  .on_stop("flush", err =&gt; {
+    let tag = if err is Some(_) { "err" } else { "ok" }
+    log.push("stop:flush(\{tag})")
+  })
+let c = @moondi.Container::of([app_mod])
+c.start()
+let failed : Result[Unit, Error] = Ok(
+  c.run(scope =&gt; {
+    let _ = scope[db_key]
+    fail("simulated failure")
+  }),
+) catch {
+  e =&gt; Err(e)
+}
+assert_true(failed is Err(_))
+let failure : Error? = match failed {
+  Err(err) =&gt; Some(err)
+  Ok(_) =&gt; None
+}
+c.stop(failure?=failure)
+assert_eq(log, ["start:warm", "teardown:db(rollback)", "stop:flush(err)"])
+println(log.join(" | "))</code></pre>
+        </div>
+        <span class="output-label">output</span>
+        <pre class="output"><code>start:warm | teardown:db(rollback) | stop:flush(err)</code></pre>
+        </section>
+        <section class="step" id="tests">
+          <div class="step-head"><span class="step-num">STEP 07</span><h2>Test doubles without changing callers</h2></div>
+          <p><code>with_value</code> and <code>with_override</code> return a fresh container with one key replaced by a fixed value or factory. Overrides bypass decorators and start with an empty singleton cache, so tests never observe production singletons.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">overrides.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let clock_key : @moondi.Key[Int] = @moondi.key("clock")
+let prod = @moondi.Container::of([
+  @moondi.di_module().provide(clock_key, _ =&gt; 1000, lifetime=Singleton),
+])
+let fixed = prod.with_value(clock_key, 42)
+let custom = prod.with_override(clock_key, _ =&gt; 7, lifetime=Singleton)
+assert_eq(prod.run(scope =&gt; scope[clock_key]), 1000)
+assert_eq(fixed.run(scope =&gt; scope[clock_key]), 42)
+assert_eq(custom.run(scope =&gt; scope[clock_key]), 7)
+println("prod=1000, fixed=42, custom=7")</code></pre>
+        </div>
+        <span class="output-label">output</span>
+        <pre class="output"><code>prod=1000, fixed=42, custom=7</code></pre>
+        </section>
+        <section class="step" id="static">
+          <div class="step-head"><span class="step-num">STEP 08</span><h2>Static checks and graph exports</h2></div>
+          <p><code>Module::check()</code> validates declared dependencies statically: missing bindings, cycles and captive dependencies raise <code>DiError</code> with a <code>SourceLoc</code>. <code>to_dot()</code> and <code>to_graph_json()</code> export the declared graph for tooling; <code>#di.provide</code> feeds the compile-time generator in <code>cmd/di</code>.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">check_graph.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let cfg : @moondi.Key[String] = @moondi.key("cfg")
+let req : @moondi.Key[String] = @moondi.key("req")
+let bad_mod = @moondi.di_module()
+  .provide(cfg, _ =&gt; "prod", lifetime=Scoped)
+  .provide(req, scope =&gt; scope[cfg], lifetime=Singleton, deps=[cfg.id()])
+let rejected : Result[Unit, Error] = Ok(bad_mod.check()) catch { e =&gt; Err(e) }
+assert_true(rejected is Err(_))
+match rejected {
+  Err(@moondi.CaptiveDependency(holder~, captive~, ..)) =&gt; {
+    assert_eq(holder, "req")
+    assert_eq(captive, "cfg")
+  }
+  _ =&gt; fail("expected CaptiveDependency")
+}
+let db_key : @moondi.Key[String] = @moondi.key("db")
+let repo_key : @moondi.Key[String] = @moondi.key("repo")
+let good_mod = @moondi.di_module()
+  .provide(db_key, _ =&gt; "pg", lifetime=Singleton)
+  .provide(repo_key, scope =&gt; scope[db_key], deps=[db_key.id()])
+good_mod.check()
+let dot = good_mod.to_dot()
+assert_true(dot.contains("\"repo\" -&gt; \"db\""))
+assert_true(good_mod.to_graph_json().contains("\"edges\":["))
+println(dot)</code></pre>
+        </div>
+        <span class="output-label">output</span>
+        <pre class="output"><code>digraph moondi {
+  "db" [label="db (Singleton)"];
+  "repo" [label="repo (Scoped)"];
+  "repo" -&gt; "db";
+}</code></pre>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">annotated_providers.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>#di.provide(key="clock", lifetime="Singleton")
+fn provide_clock() -&gt; Int {
+  1_700_000_000
+}
+
+#di.provide(key="session", lifetime="Scoped")
+fn provide_session(clock : Int) -&gt; String {
+  "session@\{clock}"
+}</code></pre>
+        </div>
+        <p class="mini-note">The same declarations run through <code>moonx moonbitstack/moondi/cmd/di</code> to emit key values, providers and a <code>generated_module()</code>; see the API reference for the generator.</p>
+        </section>
+        
+      </div>
+    </div>
+
+  </main>
+  <footer class="site-footer">
+    <div class="footer-bus" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+        </svg>
+        <div>
+          <strong>moondi</strong>
+          <span>type-safe dependency wiring for MoonBit</span>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="guide.html">Guide</a>
+        <a href="demo.html">Wiring Bench</a>
+        <a href="api.html">API reference</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moondi">mooncakes</a>
+        <a href="https://github.com/moonbitstack/moondi">GitHub</a>
+      </nav>
+      <div class="footer-meta">Apache-2.0 · moonbitstack/moondi · wasm, wasm-gc, js and native</div>
+    </div>
+  </footer>
+</body>
+</html>

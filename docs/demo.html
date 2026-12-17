@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e3d5">
+  <meta name="description" content="Interactive browser demo of moondi compiled to JavaScript: patch modules, inject cycle or captive faults, run Module::check, Scope resolution and lifecycle teardown.">
+  <title>Wiring Bench · moondi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2096%2096'%3E%3Cpath%20d='M64%2013%20L64%2078'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M64%2030%20C44%2030%2019%2037%2019%2054%20C19%2072%2044%2082%2064%2078'%20fill='none'%20stroke='%25232D8D85'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M82%2037%20L82%2082'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Ccircle%20cx='82'%20cy='18'%20r='6'%20fill='%2523C97A3C'/%3E%3C/svg%3E">
+  <script>
+      (function () {
+        try {
+          var m = sessionStorage.getItem("moondi:theme") || "system";
+          var tone = "light";
+          if (m === "light") tone = "light";
+          else if (m === "dark") tone = "dark";
+          else if (m === "scheduled") {
+            var z = sessionStorage.getItem("moondi:tz");
+            var h = +new Intl.DateTimeFormat("en-US", { timeZone: z || undefined, hour: "2-digit", hourCycle: "h23" }).format(new Date());
+            tone = (h >= 7 && h < 19) ? "light" : "dark";
+          } else {
+            tone = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", tone);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" data-engine="engine/moondi.js" defer></script>
+  <script src="assets/bench.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="moondi home">
+        <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">moondi</span>
+          <span class="brand-sub">type-safe dependency wiring</span>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a><a class="nav-link" href="guide.html">Guide</a><a class="nav-link is-active" href="demo.html" aria-current="page">Bench</a><a class="nav-link" href="api.html">API</a><a class="nav-link nav-icon" href="https://github.com/moonbitstack/moondi" aria-label="moondi on GitHub" title="moondi on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.7.6.6 5.7.6 12c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.2 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.8-5.8 7.8-10.8C23.4 5.7 18.3.6 12 .6z"/></svg></a>
+        <div class="theme-dial">
+          <button class="dial-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Lighting mode">
+            <span class="dial-led" aria-hidden="true"></span>
+            <span class="dial-label">system</span>
+          </button>
+          <div class="dial-menu" id="theme-menu" role="group" aria-label="Lighting mode" hidden>
+            <div class="dial-title"><span>LIGHTING CIRCUIT</span><span>4-POS</span></div>
+            <div class="dial-options">
+              <button class="dial-option" type="button" data-mode="system" aria-pressed="true"><b>System</b><span>follow OS</span></button>
+              <button class="dial-option" type="button" data-mode="light" aria-pressed="false"><b>Light</b><span>enamel</span></button>
+              <button class="dial-option" type="button" data-mode="dark" aria-pressed="false"><b>Dark</b><span>graphite</span></button>
+              <button class="dial-option" type="button" data-mode="scheduled" aria-pressed="false"><b>Scheduled</b><span>07-19 light</span></button>
+            </div>
+            <div class="tz-row" hidden>
+              <label for="tz-input">IANA timezone</label>
+              <input class="tz-input" id="tz-input" type="text" value="UTC" spellcheck="false" autocomplete="off" aria-label="IANA timezone">
+            </div>
+            <p class="dial-hint">Manual lighting choices stay in this tab for the session; refresh follows the system again.</p>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+
+    <div class="wrap bench-layout">
+      <div class="bench-intro">
+        <span class="kicker">Wiring Bench · browser demo</span>
+        <h1>Patch a graph. Watch it resolve.</h1>
+        <p class="lead">This page runs the real <code>moondi</code> library compiled to JavaScript from <code>src/examples/browser</code>. Flip the breakers to add modules, inject a cycle or a captive dependency, swap in a test double, or make the scope fail after it resolves. Every readout comes from the compiled engine, not from the page.</p>
+      </div>
+
+      <div class="patch-panel plate plate--rivet">
+        <div class="patch-head">
+          <span class="patch-title">Patch panel · configuration</span>
+          <span class="bench-status" id="bench-status">Idle</span>
+        </div>
+        <div class="patch-controls">
+          <fieldset class="switch-group">
+            <legend>Modules</legend>
+            <div class="switches">
+              <label class="switch"><input type="checkbox" id="mod-infra" checked><span class="lever" aria-hidden="true"></span>Infra</label>
+              <label class="switch"><input type="checkbox" id="mod-auth" checked><span class="lever" aria-hidden="true"></span>Auth</label>
+              <label class="switch"><input type="checkbox" id="mod-biz" checked><span class="lever" aria-hidden="true"></span>Biz</label>
+            </div>
+          </fieldset>
+          <fieldset class="switch-group">
+            <legend>Fault injection</legend>
+            <div class="switches">
+              <label class="switch is-danger"><input type="checkbox" id="fault-cycle"><span class="lever" aria-hidden="true"></span>repo ↔ api cycle</label>
+              <label class="switch is-danger"><input type="checkbox" id="fault-captive"><span class="lever" aria-hidden="true"></span>Singleton → Scoped</label>
+            </div>
+          </fieldset>
+          <fieldset class="switch-group">
+            <legend>Scope options</legend>
+            <div class="switches">
+              <label class="switch is-copper"><input type="checkbox" id="opt-fake"><span class="lever" aria-hidden="true"></span>Fake db</label>
+              <label class="switch is-copper"><input type="checkbox" id="opt-rollback"><span class="lever" aria-hidden="true"></span>Fail scope body</label>
+            </div>
+          </fieldset>
+        </div>
+        <div class="run-row">
+          <button class="btn btn--small" type="button" id="run-bench">Run bench</button>
+          <span class="bench-status">Toggles re-run automatically</span>
+        </div>
+      </div>
+
+      <div class="bench-top">
+        <div class="bench-canvas plate">
+          <div class="canvas-head">
+            <span class="canvas-title">Dependency wiring · live from Module::to_graph_json</span>
+            <span class="bench-status">Topology computed by compiled engine</span>
+          </div>
+          <div class="canvas-svg-wrap">
+            <svg id="wiring-svg" class="wiring-svg" viewBox="0 0 760 430" role="img" aria-label="Interactive dependency graph"></svg>
+          </div>
+        </div>
+
+        <div class="readout-stack">
+          <div class="readout-panel plate plate--rivet">
+            <div class="readout-title">Status lamps</div>
+            <div class="lamp-grid">
+              <div class="lamp is-idle" id="lamp-check"><i></i>CHECK —</div>
+              <div class="lamp is-idle" id="lamp-run"><i></i>SCOPE —</div>
+              <div class="lamp is-idle" id="lamp-singleflight"><i></i>SINGLEFLIGHT —</div>
+              <div class="lamp is-idle" id="lamp-lifo"><i></i>LIFO —</div>
+            </div>
+            <div class="error-box" id="error-box" hidden>
+              <div class="error-kind" id="error-kind"></div>
+              <pre class="error-detail" id="error-detail"></pre>
+            </div>
+          </div>
+
+          <div class="readout-panel plate">
+            <div class="readout-title">Topological order · dependencies first</div>
+            <div class="topo-chain" id="topo-chain"><span class="topo-empty">Run the bench to compute an order.</span></div>
+          </div>
+
+          <div class="readout-panel plate">
+            <div class="readout-title">Resolved values</div>
+            <div class="values-grid" id="values-grid"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="trace-panel plate plate--rivet">
+        <div class="trace-head">
+          <span class="readout-title" style="margin:0">Scope trace · builds, hooks, resolutions and teardown</span>
+          <span class="trace-count" id="trace-count">0 events</span>
+        </div>
+        <ol class="trace-list scroll" id="trace-list"></ol>
+      </div>
+
+      <details class="export-details">
+        <summary>Inspect exported graph (DOT + JSON from Module)</summary>
+        <div class="export-body">
+          <div class="codeblock">
+            <div class="codehead"><span class="codefile">module.to_dot()</span><button class="copy" type="button">copy</button></div>
+            <pre data-lang="text"><code id="dot-out"></code></pre>
+          </div>
+          <div class="codeblock">
+            <div class="codehead"><span class="codefile">module.to_graph_json()</span><button class="copy" type="button">copy</button></div>
+            <pre data-lang="text"><code id="graph-out"></code></pre>
+          </div>
+        </div>
+      </details>
+    </div>
+
+  </main>
+  <footer class="site-footer">
+    <div class="footer-bus" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+        </svg>
+        <div>
+          <strong>moondi</strong>
+          <span>type-safe dependency wiring for MoonBit</span>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="guide.html">Guide</a>
+        <a href="demo.html">Wiring Bench</a>
+        <a href="api.html">API reference</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moondi">mooncakes</a>
+        <a href="https://github.com/moonbitstack/moondi">GitHub</a>
+      </nav>
+      <div class="footer-meta">Apache-2.0 · moonbitstack/moondi · wasm, wasm-gc, js and native</div>
+    </div>
+  </footer>
+</body>
+</html>

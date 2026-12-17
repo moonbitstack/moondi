@@ -1,0 +1,841 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e3d5">
+  <meta name="description" content="Complete API reference for moonbitstack/moondi, generated from pkg.generated.mbti and source documentation.">
+  <title>API reference · moondi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2096%2096'%3E%3Cpath%20d='M64%2013%20L64%2078'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M64%2030%20C44%2030%2019%2037%2019%2054%20C19%2072%2044%2082%2064%2078'%20fill='none'%20stroke='%25232D8D85'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M82%2037%20L82%2082'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Ccircle%20cx='82'%20cy='18'%20r='6'%20fill='%2523C97A3C'/%3E%3C/svg%3E">
+  <script>
+      (function () {
+        try {
+          var m = sessionStorage.getItem("moondi:theme") || "system";
+          var tone = "light";
+          if (m === "light") tone = "light";
+          else if (m === "dark") tone = "dark";
+          else if (m === "scheduled") {
+            var z = sessionStorage.getItem("moondi:tz");
+            var h = +new Intl.DateTimeFormat("en-US", { timeZone: z || undefined, hour: "2-digit", hourCycle: "h23" }).format(new Date());
+            tone = (h >= 7 && h < 19) ? "light" : "dark";
+          } else {
+            tone = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", tone);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" data-engine="engine/moondi.js" defer></script>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="moondi home">
+        <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">moondi</span>
+          <span class="brand-sub">type-safe dependency wiring</span>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link" href="index.html">Home</a><a class="nav-link" href="guide.html">Guide</a><a class="nav-link" href="demo.html">Bench</a><a class="nav-link is-active" href="api.html" aria-current="page">API</a><a class="nav-link nav-icon" href="https://github.com/moonbitstack/moondi" aria-label="moondi on GitHub" title="moondi on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.7.6.6 5.7.6 12c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.2 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.8-5.8 7.8-10.8C23.4 5.7 18.3.6 12 .6z"/></svg></a>
+        <div class="theme-dial">
+          <button class="dial-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Lighting mode">
+            <span class="dial-led" aria-hidden="true"></span>
+            <span class="dial-label">system</span>
+          </button>
+          <div class="dial-menu" id="theme-menu" role="group" aria-label="Lighting mode" hidden>
+            <div class="dial-title"><span>LIGHTING CIRCUIT</span><span>4-POS</span></div>
+            <div class="dial-options">
+              <button class="dial-option" type="button" data-mode="system" aria-pressed="true"><b>System</b><span>follow OS</span></button>
+              <button class="dial-option" type="button" data-mode="light" aria-pressed="false"><b>Light</b><span>enamel</span></button>
+              <button class="dial-option" type="button" data-mode="dark" aria-pressed="false"><b>Dark</b><span>graphite</span></button>
+              <button class="dial-option" type="button" data-mode="scheduled" aria-pressed="false"><b>Scheduled</b><span>07-19 light</span></button>
+            </div>
+            <div class="tz-row" hidden>
+              <label for="tz-input">IANA timezone</label>
+              <input class="tz-input" id="tz-input" type="text" value="UTC" spellcheck="false" autocomplete="off" aria-label="IANA timezone">
+            </div>
+            <p class="dial-hint">Manual lighting choices stay in this tab for the session; refresh follows the system again.</p>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+    <div class="wrap api-layout">
+      <aside class="api-index scroll" aria-label="API index">
+        <div class="api-filter-wrap plate plate--rivet">
+          <label class="api-filter-label" for="api-filter">Filter symbols</label>
+          <input class="api-filter" id="api-filter" type="search" placeholder="Key::new, Scope::get, ..." autocomplete="off" spellcheck="false">
+          <div class="api-filter-meta"><span>symbol or text</span><span id="api-count">61 / 61</span></div>
+        </div>
+        <div class="api-index-panel plate scroll">
+          <div class="api-group-label">moondi</div>
+<ul class="api-links"><li><a href="#moondi-di-module">di_module<span>function</span></a></li><li><a href="#moondi-key">key<span>function</span></a></li><li><a href="#moondi-lifetime-rank">lifetime_rank<span>function</span></a></li><li><a href="#moondi-map-key">map_key<span>function</span></a></li><li><a href="#moondi-set-key">set_key<span>function</span></a></li><li><a href="#moondi-DiError">DiError<span>error</span></a></li><li><a href="#moondi-AsyncProvider">AsyncProvider<span>type</span></a></li><li><a href="#moondi-Container">Container<span>type</span></a></li><li><a href="#moondi-Key">Key<span>type</span></a></li><li><a href="#moondi-Lifetime">Lifetime<span>type</span></a></li><li><a href="#moondi-MapKey">MapKey<span>type</span></a></li><li><a href="#moondi-Module">Module<span>type</span></a></li><li><a href="#moondi-Provider">Provider<span>type</span></a></li><li><a href="#moondi-Qualifier">Qualifier<span>type</span></a></li><li><a href="#moondi-Scope">Scope<span>type</span></a></li><li><a href="#moondi-SetKey">SetKey<span>type</span></a></li><li><a href="#moondi-Container-of">Container::of<span>method</span></a></li><li><a href="#moondi-Container-open-scope">Container::open_scope<span>method</span></a></li><li><a href="#moondi-Container-run">Container::run<span>method</span></a></li><li><a href="#moondi-Container-run-async">Container::run_async<span>method</span></a></li><li><a href="#moondi-Container-start">Container::start<span>method</span></a></li><li><a href="#moondi-Container-stop">Container::stop<span>method</span></a></li><li><a href="#moondi-Container-with-override">Container::with_override<span>method</span></a></li><li><a href="#moondi-Container-with-value">Container::with_value<span>method</span></a></li><li><a href="#moondi-Key-id">Key::id<span>method</span></a></li><li><a href="#moondi-Key-label">Key::label<span>method</span></a></li><li><a href="#moondi-Key-name">Key::name<span>method</span></a></li><li><a href="#moondi-Key-new">Key::new<span>method</span></a></li><li><a href="#moondi-Key-qualifier">Key::qualifier<span>method</span></a></li><li><a href="#moondi-MapKey-id">MapKey::id<span>method</span></a></li><li><a href="#moondi-MapKey-name">MapKey::name<span>method</span></a></li><li><a href="#moondi-MapKey-new">MapKey::new<span>method</span></a></li><li><a href="#moondi-Module-check">Module::check<span>method</span></a></li><li><a href="#moondi-Module-decorate">Module::decorate<span>method</span></a></li><li><a href="#moondi-Module-into-map">Module::into_map<span>method</span></a></li><li><a href="#moondi-Module-into-set">Module::into_set<span>method</span></a></li><li><a href="#moondi-Module-new">Module::new<span>method</span></a></li><li><a href="#moondi-Module-on-start">Module::on_start<span>method</span></a></li><li><a href="#moondi-Module-on-stop">Module::on_stop<span>method</span></a></li><li><a href="#moondi-Module-provide">Module::provide<span>method</span></a></li><li><a href="#moondi-Module-provide-async">Module::provide_async<span>method</span></a></li><li><a href="#moondi-Module-to-dot">Module::to_dot<span>method</span></a></li><li><a href="#moondi-Module-to-graph-json">Module::to_graph_json<span>method</span></a></li><li><a href="#moondi-Scope-at">Scope::at<span>method</span></a></li><li><a href="#moondi-Scope-close">Scope::close<span>method</span></a></li><li><a href="#moondi-Scope-close-async">Scope::close_async<span>method</span></a></li><li><a href="#moondi-Scope-get">Scope::get<span>method</span></a></li><li><a href="#moondi-Scope-get-async">Scope::get_async<span>method</span></a></li><li><a href="#moondi-Scope-get-map">Scope::get_map<span>method</span></a></li><li><a href="#moondi-Scope-get-set">Scope::get_set<span>method</span></a></li><li><a href="#moondi-Scope-try-get">Scope::try_get<span>method</span></a></li><li><a href="#moondi-SetKey-id">SetKey::id<span>method</span></a></li><li><a href="#moondi-SetKey-name">SetKey::name<span>method</span></a></li><li><a href="#moondi-SetKey-new">SetKey::new<span>method</span></a></li><li><a href="#moondi-Decorator">Decorator<span>type alias</span></a></li><li><a href="#moondi-impl-Add-for-Module">impl Add for Module<span>implementation</span></a></li><li><a href="#moondi-impl-Show-for-DiError">impl Show for DiError<span>implementation</span></a></li></ul>
+<div class="api-group-label">laws</div>
+<ul class="api-links"><li><a href="#moondi-laws-can-depend">can_depend<span>function</span></a></li><li><a href="#moondi-laws-check-scope-nesting">check_scope_nesting<span>function</span></a></li><li><a href="#moondi-laws-lifetime-rank">lifetime_rank<span>function</span></a></li><li><a href="#moondi-laws-normalize-rank">normalize_rank<span>function</span></a></li></ul>
+<div class="api-group-label">cmd/di</div>
+<ul class="api-links"><li><a href="#moondi-cmd-di-invocation">invocation<span>cli</span></a></li><li><a href="#moondi-cmd-di-di-provide">#di.provide<span>attribute</span></a></li><li><a href="#moondi-cmd-di-generated">generated module<span>output</span></a></li></ul>
+        </div>
+      </aside>
+      <div class="api-main">
+        <div class="api-intro">
+          <span class="kicker">API reference</span>
+          <h1>Every public entry</h1>
+          <p class="lead">Generated from each package's <code>pkg.generated.mbti</code> and the <code>///</code> documentation in source by <code>scripts/gen_api.py</code>. 61 public declarations across the container package and the proof package, plus the <code>cmd/di</code> executable.</p>
+          <div class="api-pkg-bar">
+            <a class="api-pkg-pill" href="#pkg-moondi">moonbitstack/moondi</a>
+            <a class="api-pkg-pill" href="#pkg-moondi-laws">moonbitstack/moondi/laws</a>
+            <a class="api-pkg-pill" href="#pkg-cmd-di">moonbitstack/moondi/cmd/di</a>
+          </div>
+        </div>
+        <div class="api-empty plate">No public entry matches this filter.</div>
+        <section class="api-package" id="pkg-moondi">
+        <div class="api-package-head">
+          <h2>moondi</h2>
+          <span class="api-pkg-path">moonbitstack/moondi</span>
+        </div>
+        <p class="api-package-desc">Root package. Typed keys, lifetimes and qualifiers, modules, containers, scopes, lifecycle hooks, providers and structured errors.</p>
+        <div class="api-cat">Values</div>
+<article class="api-entry" id="moondi-di-module" data-symbol="di_module">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">di_module</span>
+            <a class="api-anchor" href="#moondi-di-module" aria-label="Permalink to di_module">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn di_module() -&gt; Module</code></pre>
+          <div class="api-doc"><p>Create an empty DI module (free function form).</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-key" data-symbol="key">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">key</span>
+            <a class="api-anchor" href="#moondi-key" aria-label="Permalink to key">#</a>
+          </div>
+          <pre class="api-sig"><code>#callsite(autofill(loc))
+pub fn[T] key(String, qualifier? : Qualifier, loc~ : SourceLoc) -&gt; Key[T]</code></pre>
+          <div class="api-doc"><p>Create a new typed service key (free function form). <code>name</code> identifies the binding in diagnostics and graph exports; <code>qualifier</code> separates bindings that share the same name; <code>loc</code> is filled at the call site for error locations.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-lifetime-rank" data-symbol="lifetime_rank">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">lifetime_rank</span>
+            <a class="api-anchor" href="#moondi-lifetime-rank" aria-label="Permalink to lifetime_rank">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn lifetime_rank(Lifetime) -&gt; Int32</code></pre>
+          <div class="api-doc"><p>Rank of a lifetime in the hierarchy: <code>Singleton</code> is 0, <code>Scoped</code> is 1, <code>Transient</code> is 2. <code>life</code> is the lifetime to classify; usable in both runtime checks and <code>.mbtp</code> proofs.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-map-key" data-symbol="map_key">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">map_key</span>
+            <a class="api-anchor" href="#moondi-map-key" aria-label="Permalink to map_key">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[K, V] map_key(String) -&gt; MapKey[K, V]</code></pre>
+          <div class="api-doc"><p>Create a map multi-binding key named <code>name</code> (free function form).</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-set-key" data-symbol="set_key">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">set_key</span>
+            <a class="api-anchor" href="#moondi-set-key" aria-label="Permalink to set_key">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] set_key(String) -&gt; SetKey[T]</code></pre>
+          <div class="api-doc"><p>Create a set multi-binding key named <code>name</code> (free function form).</p></div>
+          
+        </article>
+<div class="api-cat">Errors</div>
+<article class="api-entry" id="moondi-DiError" data-symbol="DiError">
+          <div class="api-entry-head">
+            <span class="api-kind k-error">error</span>
+            <span class="api-name">DiError</span>
+            <a class="api-anchor" href="#moondi-DiError" aria-label="Permalink to DiError">#</a>
+          </div>
+          <pre class="api-sig"><code>#non_exhaustive
+#derive(@debug.Debug)
+pub(all) suberror DiError {
+  MissingBinding(key~ : String, loc~ : SourceLoc)
+  CircularDependency(chain~ : Array[String], loc~ : SourceLoc)
+  CaptiveDependency(holder~ : String, holder_life~ : Lifetime, captive~ : String, captive_life~ : Lifetime, loc~ : SourceLoc)
+  AsyncInSyncResolve(key~ : String, loc~ : SourceLoc)
+  HookFailed(phase~ : String, key~ : String, cause~ : Error)
+}</code></pre>
+          <div class="api-doc"><p>Errors raised during static graph validation, dependency resolution, or lifecycle hooks.</p></div>
+          <ul class="api-variants"><li><code>MissingBinding</code><span>No binding is registered for the requested key; <code>key</code> is the binding label and
+<code>loc</code> points at the declaration or resolution site.</span></li><li><code>CircularDependency</code><span>A dependency edge closes a cycle; <code>chain</code> lists the labels along the loop and
+<code>loc</code> points at the binding that closes it.</span></li><li><code>CaptiveDependency</code><span>A binding with a shorter-lived dependency would capture it (<code>holder_life</code> is longer
+lived than <code>captive_life</code>); <code>holder</code> and <code>captive</code> name both ends and <code>loc</code> points at
+the holder declaration.</span></li><li><code>AsyncInSyncResolve</code><span>An async-only provider was resolved through the synchronous <code>Scope::get</code> path;
+<code>key</code> is the binding label and <code>loc</code> is the resolution site.</span></li><li><code>HookFailed</code><span>A lifecycle hook failed during <code>phase</code> for binding <code>key</code>, wrapping the original <code>cause</code>.</span></li></ul>
+        </article>
+<div class="api-cat">Types</div>
+<article class="api-entry" id="moondi-AsyncProvider" data-symbol="AsyncProvider">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">AsyncProvider</span>
+            <a class="api-anchor" href="#moondi-AsyncProvider" aria-label="Permalink to AsyncProvider">#</a>
+          </div>
+          <pre class="api-sig"><code>pub(all) struct AsyncProvider[T] {
+  lifetime : Lifetime
+  deps : Array[String]
+  build : async (Scope) -&gt; T
+  teardown : async (T, Error?) -&gt; Unit
+}</code></pre>
+          <div class="api-doc"><p>Asynchronous dependency provider with optional error-aware teardown. <code>lifetime</code> controls caching, <code>deps</code> lists declared dependency key labels, <code>build</code> constructs the value asynchronously, and <code>teardown</code> releases it with the scope outcome.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Container" data-symbol="Container">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">Container</span>
+            <a class="api-anchor" href="#moondi-Container" aria-label="Permalink to Container">#</a>
+          </div>
+          <pre class="api-sig"><code>pub struct Container {
+  // private fields
+}</code></pre>
+          <div class="api-doc"><p>Compiled dependency container managing singleton cache, test overrides, and lifecycle hooks. Construct it with <code>Container::of</code>, run work in fresh scopes or <code>run</code>/<code>run_async</code>, and drive startup/shutdown with <code>start</code>/<code>stop</code>.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Key" data-symbol="Key">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">Key</span>
+            <a class="api-anchor" href="#moondi-Key" aria-label="Permalink to Key">#</a>
+          </div>
+          <pre class="api-sig"><code>pub struct Key[T] {
+  // private fields
+}</code></pre>
+          <div class="api-doc"><p>Type-safe heterogeneous service key backed by a transient delivery slot. Zero <code>Any</code> and zero <code>unsafe</code>: works uniformly on wasm, wasm-gc, js, and native. Construct one with <code>key</code> or <code>Key::new</code>; the type parameter <code>T</code> fixes the resolved value type.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Lifetime" data-symbol="Lifetime">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">Lifetime</span>
+            <a class="api-anchor" href="#moondi-Lifetime" aria-label="Permalink to Lifetime">#</a>
+          </div>
+          <pre class="api-sig"><code>#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum Lifetime {
+  Singleton
+  Scoped
+  Transient
+}</code></pre>
+          <div class="api-doc"><p>Dependency lifetime hierarchy (<code>Singleton &lt; Scoped &lt; Transient</code>). Lower-rank bindings must never capture higher-rank bindings.</p></div>
+          <ul class="api-variants"><li><code>Singleton</code><span>One instance per container, cached across every scope.</span></li><li><code>Scoped</code><span>One instance per scope (request, task, or test case).</span></li><li><code>Transient</code><span>A fresh instance on every resolution, never cached.</span></li></ul>
+        </article>
+<article class="api-entry" id="moondi-MapKey" data-symbol="MapKey">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">MapKey</span>
+            <a class="api-anchor" href="#moondi-MapKey" aria-label="Permalink to MapKey">#</a>
+          </div>
+          <pre class="api-sig"><code>pub struct MapKey[K, V] {
+  // private fields
+}</code></pre>
+          <div class="api-doc"><p>Multi-binding key for collecting a keyed map of services <code>K -&gt; V</code>. Each <code>Module::into_map</code> contribution inserts one key-value entry.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module" data-symbol="Module">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">Module</span>
+            <a class="api-anchor" href="#moondi-Module" aria-label="Permalink to Module">#</a>
+          </div>
+          <pre class="api-sig"><code>pub struct Module {
+  // private fields
+}</code></pre>
+          <div class="api-doc"><p>Declarative dependency injection module supporting <code>+</code> composition and static validation. Modules hold providers, decorators, multi-binding contributions, and lifecycle hooks.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Provider" data-symbol="Provider">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">Provider</span>
+            <a class="api-anchor" href="#moondi-Provider" aria-label="Permalink to Provider">#</a>
+          </div>
+          <pre class="api-sig"><code>pub(all) struct Provider[T] {
+  lifetime : Lifetime
+  deps : Array[String]
+  build : (Scope) -&gt; T raise
+  teardown : (T, Error?) -&gt; Unit
+}</code></pre>
+          <div class="api-doc"><p>Synchronous dependency provider with optional error-aware teardown. <code>lifetime</code> controls caching, <code>deps</code> lists declared dependency key labels, <code>build</code> constructs the value from a scope, and <code>teardown</code> releases it with the scope outcome.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Qualifier" data-symbol="Qualifier">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">Qualifier</span>
+            <a class="api-anchor" href="#moondi-Qualifier" aria-label="Permalink to Qualifier">#</a>
+          </div>
+          <pre class="api-sig"><code>#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum Qualifier {
+  Default
+  Named(String)
+  Tagged(String)
+}</code></pre>
+          <div class="api-doc"><p>Binding qualifier for distinguishing multiple providers of the same type.</p></div>
+          <ul class="api-variants"><li><code>Default</code><span>Unqualified binding; its diagnostic label is just the name.</span></li><li><code>Named</code><span>Named alternative (<code>name#tag</code>), typically for primary/secondary instances.</span></li><li><code>Tagged</code><span>Tagged alternative (<code>name@tag</code>), typically for categories or feature flags.</span></li></ul>
+        </article>
+<article class="api-entry" id="moondi-Scope" data-symbol="Scope">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">Scope</span>
+            <a class="api-anchor" href="#moondi-Scope" aria-label="Permalink to Scope">#</a>
+          </div>
+          <pre class="api-sig"><code>pub struct Scope {
+  // private fields
+}
+#alias(&quot;_[_]&quot;)</code></pre>
+          <div class="api-doc"><p>Request/task/test-case dependency resolution scope with LIFO error-aware teardown. Scopes cache <code>Scoped</code> bindings, create and tear down <code>Transient</code> values, and record cleanup callbacks for <code>close</code> or <code>close_async</code>.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-SetKey" data-symbol="SetKey">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type</span>
+            <span class="api-name">SetKey</span>
+            <a class="api-anchor" href="#moondi-SetKey" aria-label="Permalink to SetKey">#</a>
+          </div>
+          <pre class="api-sig"><code>pub struct SetKey[T] {
+  // private fields
+}</code></pre>
+          <div class="api-doc"><p>Multi-binding key for collecting a set of services of type <code>T</code>. Each <code>Module::into_set</code> contribution appends one value in declaration order.</p></div>
+          
+        </article>
+<div class="api-cat">Methods</div>
+<article class="api-entry" id="moondi-Container-of" data-symbol="Container::of">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Container::of</span>
+            <a class="api-anchor" href="#moondi-Container-of" aria-label="Permalink to Container::of">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Container::of(Array[Module]) -&gt; Self raise DiError</code></pre>
+          <div class="api-doc"><p>Build and statically validate a container from an array of modules. <code>modules</code> are merged in order; raises <code>DiError</code> if the merged graph is invalid.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Container-open-scope" data-symbol="Container::open_scope">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Container::open_scope</span>
+            <a class="api-anchor" href="#moondi-Container-open-scope" aria-label="Permalink to Container::open_scope">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Container::open_scope(Self) -&gt; Scope</code></pre>
+          <div class="api-doc"><p>Open a new request/task/test-case dependency scope. The caller owns the scope and must call <code>close</code> or <code>close_async</code>.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Container-run" data-symbol="Container::run">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Container::run</span>
+            <a class="api-anchor" href="#moondi-Container-run" aria-label="Permalink to Container::run">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[R] Container::run(Self, (Scope) -&gt; R raise) -&gt; R raise</code></pre>
+          <div class="api-doc"><p>Run a synchronous function inside a fresh scope and automatically tear down in LIFO order. <code>body</code> receives the scope; teardown receives <code>Some(error)</code> if <code>body</code> raises.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Container-run-async" data-symbol="Container::run_async">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Container::run_async</span>
+            <a class="api-anchor" href="#moondi-Container-run-async" aria-label="Permalink to Container::run_async">#</a>
+          </div>
+          <pre class="api-sig"><code>pub async fn[R] Container::run_async(Self, async (Scope) -&gt; R) -&gt; R</code></pre>
+          <div class="api-doc"><p>Run an asynchronous function inside a fresh scope and automatically tear down in LIFO order. <code>body</code> receives the scope; teardown receives <code>Some(error)</code> if <code>body</code> raises.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Container-start" data-symbol="Container::start">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Container::start</span>
+            <a class="api-anchor" href="#moondi-Container-start" aria-label="Permalink to Container::start">#</a>
+          </div>
+          <pre class="api-sig"><code>pub async fn Container::start(Self) -&gt; Unit</code></pre>
+          <div class="api-doc"><p>Run all registered <code>on_start</code> hooks in order inside a startup scope. The startup scope is closed afterwards; hook failures are propagated.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Container-stop" data-symbol="Container::stop">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Container::stop</span>
+            <a class="api-anchor" href="#moondi-Container-stop" aria-label="Permalink to Container::stop">#</a>
+          </div>
+          <pre class="api-sig"><code>pub async fn Container::stop(Self, failure? : Error) -&gt; Unit
+#callsite(autofill(loc))</code></pre>
+          <div class="api-doc"><p>Run all <code>on_stop</code> hooks and singleton teardowns in reverse (LIFO) order. <code>failure</code> is forwarded to <code>on_stop</code> hooks and teardowns so they can distinguish a clean shutdown (<code>None</code>) from an unwind (<code>Some(error)</code>).</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Container-with-override" data-symbol="Container::with_override">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Container::with_override</span>
+            <a class="api-anchor" href="#moondi-Container-with-override" aria-label="Permalink to Container::with_override">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Container::with_override(Self, Key[T], (Scope) -&gt; T raise, lifetime? : Lifetime, teardown? : (T, Error?) -&gt; Unit, loc~ : SourceLoc) -&gt; Self
+#callsite(autofill(loc))</code></pre>
+          <div class="api-doc"><p>Return a container with <code>k</code> overridden by a custom factory (ideal for test doubles). <code>k</code> is the overridden key, <code>fake</code> builds the replacement from a scope, <code>lifetime</code> controls its caching, and <code>teardown</code> receives the scope outcome. Returns a fresh container.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Container-with-value" data-symbol="Container::with_value">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Container::with_value</span>
+            <a class="api-anchor" href="#moondi-Container-with-value" aria-label="Permalink to Container::with_value">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Container::with_value(Self, Key[T], T, loc~ : SourceLoc) -&gt; Self</code></pre>
+          <div class="api-doc"><p>Return a container with <code>k</code> bound to a fixed constant value. <code>k</code> is the overridden key and <code>val</code> is returned on every resolution. Returns a fresh container.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Key-id" data-symbol="Key::id">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Key::id</span>
+            <a class="api-anchor" href="#moondi-Key-id" aria-label="Permalink to Key::id">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Key::id(Self[T]) -&gt; Int32</code></pre>
+          <div class="api-doc"><p>Unique numeric identity of this key, used in dependency declarations (<code>deps</code>).</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Key-label" data-symbol="Key::label">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Key::label</span>
+            <a class="api-anchor" href="#moondi-Key-label" aria-label="Permalink to Key::label">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Key::label(Self[T]) -&gt; String</code></pre>
+          <div class="api-doc"><p>Human-readable label used by diagnostics, DOT and JSON graph exports: <code>name</code>, <code>name#tag</code> for <code>Named</code>, or <code>name@tag</code> for <code>Tagged</code>.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Key-name" data-symbol="Key::name">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Key::name</span>
+            <a class="api-anchor" href="#moondi-Key-name" aria-label="Permalink to Key::name">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Key::name(Self[T]) -&gt; String
+#callsite(autofill(loc))</code></pre>
+          <div class="api-doc"><p>Binding name passed when the key was created, without its qualifier.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Key-new" data-symbol="Key::new">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Key::new</span>
+            <a class="api-anchor" href="#moondi-Key-new" aria-label="Permalink to Key::new">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Key::new(String, qualifier? : Qualifier, loc~ : SourceLoc) -&gt; Self[T]</code></pre>
+          <div class="api-doc"><p>Create a new typed service key. <code>name</code> identifies the binding in diagnostics and graph exports; <code>qualifier</code> separates bindings that share the same name; <code>loc</code> is filled at the call site for error locations.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Key-qualifier" data-symbol="Key::qualifier">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Key::qualifier</span>
+            <a class="api-anchor" href="#moondi-Key-qualifier" aria-label="Permalink to Key::qualifier">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Key::qualifier(Self[T]) -&gt; Qualifier</code></pre>
+          <div class="api-doc"><p>Qualifier assigned to this key (<code>Default</code>, <code>Named(...)</code>, or <code>Tagged(...)</code>).</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-MapKey-id" data-symbol="MapKey::id">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">MapKey::id</span>
+            <a class="api-anchor" href="#moondi-MapKey-id" aria-label="Permalink to MapKey::id">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[K, V] MapKey::id(Self[K, V]) -&gt; Int32</code></pre>
+          <div class="api-doc"><p>Unique numeric identity of this map key.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-MapKey-name" data-symbol="MapKey::name">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">MapKey::name</span>
+            <a class="api-anchor" href="#moondi-MapKey-name" aria-label="Permalink to MapKey::name">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[K, V] MapKey::name(Self[K, V]) -&gt; String</code></pre>
+          <div class="api-doc"><p>Name of this map key as passed to <code>map_key</code>.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-MapKey-new" data-symbol="MapKey::new">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">MapKey::new</span>
+            <a class="api-anchor" href="#moondi-MapKey-new" aria-label="Permalink to MapKey::new">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[K, V] MapKey::new(String) -&gt; Self[K, V]</code></pre>
+          <div class="api-doc"><p>Create a map multi-binding key named <code>name</code>.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-check" data-symbol="Module::check">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::check</span>
+            <a class="api-anchor" href="#moondi-Module-check" aria-label="Permalink to Module::check">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Module::check(Self) -&gt; Unit raise DiError</code></pre>
+          <div class="api-doc"><p>Statically validate the declared dependency graph for missing bindings, cycles, and captive dependencies. Raises <code>MissingBinding</code>, <code>CaptiveDependency</code>, or <code>CircularDependency</code> with the declaration location.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-decorate" data-symbol="Module::decorate">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::decorate</span>
+            <a class="api-anchor" href="#moondi-Module-decorate" aria-label="Permalink to Module::decorate">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Module::decorate(Self, Key[T], (T, Scope) -&gt; T raise) -&gt; Self</code></pre>
+          <div class="api-doc"><p>Wrap an existing binding with an isomorphic decorator. <code>k</code> selects the binding and <code>wrap</code> transforms the built value before it is cached.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-into-map" data-symbol="Module::into_map">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::into_map</span>
+            <a class="api-anchor" href="#moondi-Module-into-map" aria-label="Permalink to Module::into_map">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[K : Hash + Eq, V] Module::into_map(Self, MapKey[K, V], K, (Scope) -&gt; V raise) -&gt; Self</code></pre>
+          <div class="api-doc"><p>Contribute a key-value entry to a map multi-binding. <code>mk</code> is the map key, <code>entry_key</code> is the map entry key, and <code>build</code> produces the entry value.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-into-set" data-symbol="Module::into_set">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::into_set</span>
+            <a class="api-anchor" href="#moondi-Module-into-set" aria-label="Permalink to Module::into_set">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Module::into_set(Self, SetKey[T], (Scope) -&gt; T raise) -&gt; Self</code></pre>
+          <div class="api-doc"><p>Contribute a value to a set multi-binding. <code>sk</code> is the set key and <code>build</code> produces one element from the active scope.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-new" data-symbol="Module::new">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::new</span>
+            <a class="api-anchor" href="#moondi-Module-new" aria-label="Permalink to Module::new">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Module::new() -&gt; Self</code></pre>
+          <div class="api-doc"><p>Create an empty DI module.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-on-start" data-symbol="Module::on_start">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::on_start</span>
+            <a class="api-anchor" href="#moondi-Module-on-start" aria-label="Permalink to Module::on_start">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Module::on_start(Self, String, async (Scope) -&gt; Unit) -&gt; Self</code></pre>
+          <div class="api-doc"><p>Register a startup lifecycle hook executed in module order. <code>_name</code> is a descriptive hook label and <code>hook</code> receives the startup scope.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-on-stop" data-symbol="Module::on_stop">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::on_stop</span>
+            <a class="api-anchor" href="#moondi-Module-on-stop" aria-label="Permalink to Module::on_stop">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Module::on_stop(Self, String, async (Error?) -&gt; Unit) -&gt; Self
+#callsite(autofill(loc))</code></pre>
+          <div class="api-doc"><p>Register a shutdown lifecycle hook executed in reverse order. <code>_name</code> is a descriptive hook label and <code>hook</code> receives the optional failure cause.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-provide" data-symbol="Module::provide">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::provide</span>
+            <a class="api-anchor" href="#moondi-Module-provide" aria-label="Permalink to Module::provide">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Module::provide(Self, Key[T], (Scope) -&gt; T raise, lifetime? : Lifetime, deps? : Array[Int32], teardown? : (T, Error?) -&gt; Unit, loc~ : SourceLoc) -&gt; Self
+#callsite(autofill(loc))</code></pre>
+          <div class="api-doc"><p>Register a synchronous provider on this module. <code>k</code> is the target key, <code>build</code> constructs the value from a scope, <code>lifetime</code> selects caching (default <code>Scoped</code>), <code>deps</code> declares dependency key ids for static checks, and <code>teardown</code> runs when the owning scope closes. Returns a new module.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-provide-async" data-symbol="Module::provide_async">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::provide_async</span>
+            <a class="api-anchor" href="#moondi-Module-provide-async" aria-label="Permalink to Module::provide_async">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Module::provide_async(Self, Key[T], async (Scope) -&gt; T, lifetime? : Lifetime, deps? : Array[Int32], teardown? : async (T, Error?) -&gt; Unit, loc~ : SourceLoc) -&gt; Self</code></pre>
+          <div class="api-doc"><p>Register an asynchronous provider on this module. <code>k</code> is the target key, <code>build</code> constructs the value asynchronously, <code>lifetime</code> selects caching (default <code>Scoped</code>), <code>deps</code> declares dependency key ids for static checks, and <code>teardown</code> runs asynchronously when the owning scope closes. Returns a new module.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-to-dot" data-symbol="Module::to_dot">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::to_dot</span>
+            <a class="api-anchor" href="#moondi-Module-to-dot" aria-label="Permalink to Module::to_dot">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Module::to_dot(Self) -&gt; String</code></pre>
+          <div class="api-doc"><p>Export the module dependency graph in Graphviz DOT format. Nodes are labelled with key labels and lifetimes; edges point from holder to dependency.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Module-to-graph-json" data-symbol="Module::to_graph_json">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Module::to_graph_json</span>
+            <a class="api-anchor" href="#moondi-Module-to-graph-json" aria-label="Permalink to Module::to_graph_json">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Module::to_graph_json(Self) -&gt; String</code></pre>
+          <div class="api-doc"><p>Export the module dependency graph in JSON format. Returns an object with <code>nodes</code> (<code>id</code>, <code>label</code>, <code>lifetime</code>) and <code>edges</code> (<code>from</code>, <code>to</code>).</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Scope-at" data-symbol="Scope::at">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Scope::at</span>
+            <a class="api-anchor" href="#moondi-Scope-at" aria-label="Permalink to Scope::at">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Scope::at(Self, Key[T]) -&gt; T raise</code></pre>
+          <div class="api-doc"><p>Resolve a service synchronously (<code>scope[key]</code> subscript syntax supported via <code>#alias(&quot;_[_]&quot;)</code>). <code>k</code> is the typed key to resolve; raises <code>DiError</code> when the binding is missing or invalid.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Scope-close" data-symbol="Scope::close">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Scope::close</span>
+            <a class="api-anchor" href="#moondi-Scope-close" aria-label="Permalink to Scope::close">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn Scope::close(Self, failure? : Error) -&gt; Unit</code></pre>
+          <div class="api-doc"><p>Run all scope teardowns in LIFO order and clear them. <code>failure</code> is passed to every teardown callback (<code>None</code> for commit, <code>Some(error)</code> for rollback).</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Scope-close-async" data-symbol="Scope::close_async">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Scope::close_async</span>
+            <a class="api-anchor" href="#moondi-Scope-close-async" aria-label="Permalink to Scope::close_async">#</a>
+          </div>
+          <pre class="api-sig"><code>pub async fn Scope::close_async(Self, failure? : Error) -&gt; Unit
+#callsite(autofill(loc))</code></pre>
+          <div class="api-doc"><p>Run all async and sync scope teardowns in LIFO order and clear them. <code>failure</code> is passed to every teardown callback (<code>None</code> for commit, <code>Some(error)</code> for rollback).</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Scope-get" data-symbol="Scope::get">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Scope::get</span>
+            <a class="api-anchor" href="#moondi-Scope-get" aria-label="Permalink to Scope::get">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Scope::get(Self, Key[T], loc~ : SourceLoc) -&gt; T raise
+#callsite(autofill(loc))</code></pre>
+          <div class="api-doc"><p>Resolve a service synchronously with callsite location diagnostics. <code>k</code> is the typed key; <code>loc</code> is filled with the call site for error reporting.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Scope-get-async" data-symbol="Scope::get_async">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Scope::get_async</span>
+            <a class="api-anchor" href="#moondi-Scope-get-async" aria-label="Permalink to Scope::get_async">#</a>
+          </div>
+          <pre class="api-sig"><code>pub async fn[T] Scope::get_async(Self, Key[T], loc~ : SourceLoc) -&gt; T</code></pre>
+          <div class="api-doc"><p>Resolve a service asynchronously (supports both async and sync providers). <code>k</code> is the typed key; <code>loc</code> is filled with the call site. Concurrent resolutions of the same scoped key share one in-flight build.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Scope-get-map" data-symbol="Scope::get_map">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Scope::get_map</span>
+            <a class="api-anchor" href="#moondi-Scope-get-map" aria-label="Permalink to Scope::get_map">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[K : Hash + Eq, V] Scope::get_map(Self, MapKey[K, V]) -&gt; Map[K, V] raise</code></pre>
+          <div class="api-doc"><p>Resolve all key-value entries registered under a <code>MapKey[K, V]</code>. <code>mk</code> is the map key; entries are built in declaration order.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Scope-get-set" data-symbol="Scope::get_set">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Scope::get_set</span>
+            <a class="api-anchor" href="#moondi-Scope-get-set" aria-label="Permalink to Scope::get_set">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Scope::get_set(Self, SetKey[T]) -&gt; Array[T] raise</code></pre>
+          <div class="api-doc"><p>Resolve all elements registered under a <code>SetKey[T]</code>. <code>sk</code> is the set key; elements are built in declaration order.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-Scope-try-get" data-symbol="Scope::try_get">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">Scope::try_get</span>
+            <a class="api-anchor" href="#moondi-Scope-try-get" aria-label="Permalink to Scope::try_get">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] Scope::try_get(Self, Key[T]) -&gt; T?</code></pre>
+          <div class="api-doc"><p>Try resolving a service synchronously, returning <code>None</code> if unbound or failed. <code>k</code> is the typed key; errors from construction are swallowed.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-SetKey-id" data-symbol="SetKey::id">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">SetKey::id</span>
+            <a class="api-anchor" href="#moondi-SetKey-id" aria-label="Permalink to SetKey::id">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] SetKey::id(Self[T]) -&gt; Int32</code></pre>
+          <div class="api-doc"><p>Unique numeric identity of this set key.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-SetKey-name" data-symbol="SetKey::name">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">SetKey::name</span>
+            <a class="api-anchor" href="#moondi-SetKey-name" aria-label="Permalink to SetKey::name">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] SetKey::name(Self[T]) -&gt; String</code></pre>
+          <div class="api-doc"><p>Name of this set key as passed to <code>set_key</code>.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-SetKey-new" data-symbol="SetKey::new">
+          <div class="api-entry-head">
+            <span class="api-kind ">method</span>
+            <span class="api-name">SetKey::new</span>
+            <a class="api-anchor" href="#moondi-SetKey-new" aria-label="Permalink to SetKey::new">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn[T] SetKey::new(String) -&gt; Self[T]</code></pre>
+          <div class="api-doc"><p>Create a set multi-binding key named <code>name</code>.</p></div>
+          
+        </article>
+<div class="api-cat">Type aliases</div>
+<article class="api-entry" id="moondi-Decorator" data-symbol="Decorator">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">type alias</span>
+            <span class="api-name">Decorator</span>
+            <a class="api-anchor" href="#moondi-Decorator" aria-label="Permalink to Decorator">#</a>
+          </div>
+          <pre class="api-sig"><code>pub type Decorator[T] = (T, Scope) -&gt; T raise</code></pre>
+          <div class="api-doc"><p>Isomorphic service decorator wrapping a built instance before caching. Receives the raw value and the active scope, and returns the decorated value.</p></div>
+          
+        </article>
+<div class="api-cat">Trait implementations</div>
+<article class="api-entry" id="moondi-impl-Add-for-Module" data-symbol="impl Add for Module">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">implementation</span>
+            <span class="api-name">impl Add for Module</span>
+            <a class="api-anchor" href="#moondi-impl-Add-for-Module" aria-label="Permalink to impl Add for Module">#</a>
+          </div>
+          <pre class="api-sig"><code>pub impl Add for Module</code></pre>
+          <div class="api-doc"><p>Compose two modules into a new module; later bindings override earlier ones for the same key. <code>self</code> is the left module, <code>other</code> is appended on the right; both are left unchanged.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-impl-Show-for-DiError" data-symbol="impl Show for DiError">
+          <div class="api-entry-head">
+            <span class="api-kind k-type">implementation</span>
+            <span class="api-name">impl Show for DiError</span>
+            <a class="api-anchor" href="#moondi-impl-Show-for-DiError" aria-label="Permalink to impl Show for DiError">#</a>
+          </div>
+          <pre class="api-sig"><code>pub impl Show for DiError</code></pre>
+          <div class="api-doc"><p>Formats the error with its structured fields and source location.</p></div>
+          
+        </article>
+      </section><section class="api-package" id="pkg-moondi-laws">
+        <div class="api-package-head">
+          <h2>laws</h2>
+          <span class="api-pkg-path">moonbitstack/moondi/laws</span>
+        </div>
+        <p class="api-package-desc">Pure proof package for the lifetime ordering and scope nesting laws checked by moon prove.</p>
+        <div class="api-cat">Values</div>
+<article class="api-entry" id="moondi-laws-can-depend" data-symbol="can_depend">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">can_depend</span>
+            <a class="api-anchor" href="#moondi-laws-can-depend" aria-label="Permalink to can_depend">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn can_depend(Int32, Int32) -&gt; Bool</code></pre>
+          <div class="api-doc"><p>Lifetime ordering law: a <code>consumer</code> binding may depend on a <code>dependency</code> binding exactly when its lifetime rank is at least as long-lived as the dependency&#x27;s.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-laws-check-scope-nesting" data-symbol="check_scope_nesting">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">check_scope_nesting</span>
+            <a class="api-anchor" href="#moondi-laws-check-scope-nesting" aria-label="Permalink to check_scope_nesting">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn check_scope_nesting(Int32, Int32) -&gt; Bool</code></pre>
+          <div class="api-doc"><p>Scope-nesting law: an inner scope (<code>inner</code>) may use an outer scope&#x27;s binding (<code>outer</code>) exactly when they do not violate captive-dependency ordering. Both arguments are ranks.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-laws-lifetime-rank" data-symbol="lifetime_rank">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">lifetime_rank</span>
+            <a class="api-anchor" href="#moondi-laws-lifetime-rank" aria-label="Permalink to lifetime_rank">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn lifetime_rank(Int32) -&gt; Int32</code></pre>
+          <div class="api-doc"><p>Pure rank function for a lifetime code: <code>&lt;= 0</code> is Singleton (0), <code>1</code> is Scoped (1), anything else is Transient (2). <code>kind</code> is the encoded lifetime level.</p></div>
+          
+        </article>
+<article class="api-entry" id="moondi-laws-normalize-rank" data-symbol="normalize_rank">
+          <div class="api-entry-head">
+            <span class="api-kind ">function</span>
+            <span class="api-name">normalize_rank</span>
+            <a class="api-anchor" href="#moondi-laws-normalize-rank" aria-label="Permalink to normalize_rank">#</a>
+          </div>
+          <pre class="api-sig"><code>pub fn normalize_rank(Int32) -&gt; Int32</code></pre>
+          <div class="api-doc"><p>Clamp any integer lifetime code into the canonical <code>0..=2</code> rank. <code>kind</code> is the raw code.</p></div>
+          
+        </article>
+      </section>
+        <section class="api-package" id="pkg-cmd-di">
+        <div class="api-package-head">
+          <h2>cmd/di</h2>
+          <span class="api-pkg-path">moonbitstack/moondi/cmd/di</span>
+        </div>
+        <p class="api-package-desc">Compile-time generator executable invoked through moonx. Scans #di.provide declarations, validates the dependency graph (missing bindings, cycles, captive dependencies) and emits key values plus a generated_module() registration function.</p>
+        <article class="api-command plate" id="moondi-cmd-di-invocation" data-symbol="cmd di invocation">
+          <div class="api-entry-head"><span class="api-kind">executable</span><span class="api-name">Invocation</span><a class="api-anchor" href="#moondi-cmd-di-invocation">#</a></div>
+          <div class="api-doc"><p>Run the generator over source files that contain <code>#di.provide</code> declarations. It is an executable package on native; pass the generator after the module path.</p></div>
+          <pre class="api-sig"><code>moonx moonbitstack/moondi/cmd/di</code></pre>
+        </article>
+        <article class="api-command plate" id="moondi-cmd-di-di-provide" data-symbol="#di.provide">
+          <div class="api-entry-head"><span class="api-kind k-type">attribute</span><span class="api-name">#di.provide</span><a class="api-anchor" href="#moondi-cmd-di-di-provide">#</a></div>
+          <div class="api-doc"><p>Annotate a provider function. The generator derives the key name from <code>key</code> (defaulting to the function name), reads <code>lifetime</code> (<code>Singleton</code>, <code>Scoped</code>, or <code>Transient</code>; default <code>Scoped</code>), returns the function result as the bound type, and treats each function parameter name as a dependency edge. <code>qualifier</code> is optional.</p></div>
+          <pre class="api-sig"><code>#di.provide(key="clock", lifetime="Singleton")
+fn provide_clock() -&gt; Int { 1_700_000_000 }</code></pre>
+        </article>
+        <article class="api-command plate" id="moondi-cmd-di-generated" data-symbol="generated_module">
+          <div class="api-entry-head"><span class="api-kind">generated</span><span class="api-name">Generated output</span><a class="api-anchor" href="#moondi-cmd-di-generated">#</a></div>
+          <div class="api-doc"><p>The generator emits one <code>pub let &lt;key&gt;_key : @moondi.Key[T]</code> per declaration and a <code>pub fn generated_module() -&gt; @moondi.Module</code> whose providers wire the captured keys in declaration order. Invalid graphs (missing dependency, circular dependency, captive dependency) fail during generation with the source file in the message.</p></div>
+          <pre class="api-sig"><code>pub let clock_key : @moondi.Key[Int] = @moondi.key("clock")
+pub fn generated_module() -&gt; @moondi.Module { ... }</code></pre>
+        </article>
+      </section>
+      </div>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <div class="footer-bus" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+        </svg>
+        <div>
+          <strong>moondi</strong>
+          <span>type-safe dependency wiring for MoonBit</span>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="guide.html">Guide</a>
+        <a href="demo.html">Wiring Bench</a>
+        <a href="api.html">API reference</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moondi">mooncakes</a>
+        <a href="https://github.com/moonbitstack/moondi">GitHub</a>
+      </nav>
+      <div class="footer-meta">Apache-2.0 · moonbitstack/moondi · wasm, wasm-gc, js and native</div>
+    </div>
+  </footer>
+</body>
+</html>

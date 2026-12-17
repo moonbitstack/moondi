@@ -1,0 +1,402 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#e9e3d5">
+  <meta name="description" content="moondi is a type-safe dependency injection container and compile-time DAG wiring library for MoonBit, with typed heterogeneous keys, scoped lifecycles, async singleflight and error-aware LIFO teardown.">
+  <title>Type-safe wiring, no reflection · moondi</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2096%2096'%3E%3Cpath%20d='M64%2013%20L64%2078'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M64%2030%20C44%2030%2019%2037%2019%2054%20C19%2072%2044%2082%2064%2078'%20fill='none'%20stroke='%25232D8D85'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M82%2037%20L82%2082'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Ccircle%20cx='82'%20cy='18'%20r='6'%20fill='%2523C97A3C'/%3E%3C/svg%3E">
+  <script>
+      (function () {
+        try {
+          var m = sessionStorage.getItem("moondi:theme") || "system";
+          var tone = "light";
+          if (m === "light") tone = "light";
+          else if (m === "dark") tone = "dark";
+          else if (m === "scheduled") {
+            var z = sessionStorage.getItem("moondi:tz");
+            var h = +new Intl.DateTimeFormat("en-US", { timeZone: z || undefined, hour: "2-digit", hourCycle: "h23" }).format(new Date());
+            tone = (h >= 7 && h < 19) ? "light" : "dark";
+          } else {
+            tone = matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+          }
+          document.documentElement.setAttribute("data-theme", tone);
+        } catch (e) {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      })();
+    </script>
+  <link rel="stylesheet" href="assets/site.css">
+  <script src="assets/site.js" data-engine="engine/moondi.js" defer></script>
+  
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="index.html" aria-label="moondi home">
+        <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-name">moondi</span>
+          <span class="brand-sub">type-safe dependency wiring</span>
+        </span>
+      </a>
+      <nav class="main-nav" aria-label="Main navigation">
+        <a class="nav-link is-active" href="index.html" aria-current="page">Home</a><a class="nav-link" href="guide.html">Guide</a><a class="nav-link" href="demo.html">Bench</a><a class="nav-link" href="api.html">API</a><a class="nav-link nav-icon" href="https://github.com/moonbitstack/moondi" aria-label="moondi on GitHub" title="moondi on GitHub"><svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.7.6.6 5.7.6 12c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.2 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.8-5.8 7.8-10.8C23.4 5.7 18.3.6 12 .6z"/></svg></a>
+        <div class="theme-dial">
+          <button class="dial-toggle" type="button" aria-expanded="false" aria-controls="theme-menu" aria-label="Lighting mode">
+            <span class="dial-led" aria-hidden="true"></span>
+            <span class="dial-label">system</span>
+          </button>
+          <div class="dial-menu" id="theme-menu" role="group" aria-label="Lighting mode" hidden>
+            <div class="dial-title"><span>LIGHTING CIRCUIT</span><span>4-POS</span></div>
+            <div class="dial-options">
+              <button class="dial-option" type="button" data-mode="system" aria-pressed="true"><b>System</b><span>follow OS</span></button>
+              <button class="dial-option" type="button" data-mode="light" aria-pressed="false"><b>Light</b><span>enamel</span></button>
+              <button class="dial-option" type="button" data-mode="dark" aria-pressed="false"><b>Dark</b><span>graphite</span></button>
+              <button class="dial-option" type="button" data-mode="scheduled" aria-pressed="false"><b>Scheduled</b><span>07-19 light</span></button>
+            </div>
+            <div class="tz-row" hidden>
+              <label for="tz-input">IANA timezone</label>
+              <input class="tz-input" id="tz-input" type="text" value="UTC" spellcheck="false" autocomplete="off" aria-label="IANA timezone">
+            </div>
+            <p class="dial-hint">Manual lighting choices stay in this tab for the session; refresh follows the system again.</p>
+          </div>
+        </div>
+      </nav>
+    </div>
+  </header>
+  <main id="main">
+
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-copy reveal">
+          <span class="eyebrow-tag"><i aria-hidden="true"></i>moonbit · no Any · compile-time DAG</span>
+          <h1><span class="line">Type-safe</span><span class="line"><em>wiring</em>,</span><span class="line">no reflection.</span></h1>
+          <p class="lead">moondi is a dependency injection container for MoonBit: typed heterogeneous keys with no <span class="inline-code">Any</span>, request scopes with error-aware LIFO teardown, async singleflight resolution, and a static DAG checker for <span class="inline-code">#di.provide</span> wiring.</p>
+          <div class="btn-row">
+            <a class="btn" href="guide.html">Read the guide</a>
+            <a class="btn btn--steel" href="demo.html">Open Wiring Bench</a>
+            <a class="btn btn--ghost" href="https://github.com/moonbitstack/moondi">Source</a>
+          </div>
+          <div class="hero-footnote">
+            <span>wasm · wasm-gc · js · native</span>
+            <span>zero Any, zero unsafe</span>
+            <span>static cycle &amp; captive checks</span>
+          </div>
+        </div>
+
+        <div class="rig plate plate--rivet reveal reveal-2" id="hero-live">
+          <div class="rig-head">
+            <span class="rig-title">DIN 01 · live dependency rig</span>
+            <span class="rig-badge">Engine loading...</span>
+          </div>
+          <div class="rig-screen">
+            <svg class="schematic" viewBox="0 0 480 300" role="img" aria-label="Dependency graph from config to api">
+              <line x1="0" y1="26" x2="480" y2="26" stroke="rgba(217,143,82,.55)" stroke-width="2"/>
+              <line x1="0" y1="274" x2="480" y2="274" stroke="rgba(217,143,82,.42)" stroke-width="2"/>
+              <path class="wire is-live" d="M118 74 C150 74 164 74 196 74"/>
+              <path class="wire is-live" d="M118 92 C124 150 148 178 196 178"/>
+              <path class="wire is-live" d="M300 74 C328 74 342 74 370 74"/>
+              <path class="wire is-live" d="M300 74 C330 108 348 186 370 196"/>
+              <path class="wire is-live" d="M300 196 C322 196 338 196 360 196"/>
+              <path class="wire-pulse" d="M118 74 C150 74 164 74 196 74"/>
+              <path class="wire-pulse" d="M300 74 C328 74 342 74 370 74"/>
+              <path class="wire-pulse" d="M300 196 C322 196 338 196 360 196"/>
+              <g class="node">
+                <rect x="18" y="56" width="100" height="44"/>
+                <circle class="screw" cx="27" cy="78" r="4"/><line class="screw-slot" x1="25" y1="76" x2="29" y2="80"/>
+                <text class="node-key" x="38" y="77">config</text>
+                <text class="node-life" x="38" y="89">SINGLETON</text>
+              </g>
+              <g class="node">
+                <rect x="196" y="52" width="104" height="44"/>
+                <circle class="screw" cx="205" cy="74" r="4"/><line class="screw-slot" x1="203" y1="72" x2="207" y2="76"/>
+                <text class="node-key" x="216" y="73">db</text>
+                <text class="node-life" x="216" y="85">SINGLETON</text>
+              </g>
+              <g class="node">
+                <rect x="196" y="156" width="104" height="44"/>
+                <circle class="screw" cx="205" cy="178" r="4"/><line class="screw-slot" x1="203" y1="176" x2="207" y2="180"/>
+                <text class="node-key" x="216" y="177">auth</text>
+                <text class="node-life" x="216" y="189">SCOPED</text>
+              </g>
+              <g class="node">
+                <rect x="370" y="152" width="94" height="44"/>
+                <circle class="screw" cx="379" cy="174" r="4"/><line class="screw-slot" x1="377" y1="172" x2="381" y2="176"/>
+                <text class="node-key" x="390" y="173">repo</text>
+                <text class="node-life" x="390" y="185">SCOPED</text>
+              </g>
+              <g class="node">
+                <rect x="360" y="196" width="104" height="44"/>
+                <circle class="screw" cx="369" cy="218" r="4"/><line class="screw-slot" x1="367" y1="216" x2="371" y2="220"/>
+                <text class="node-key" x="380" y="217">api</text>
+                <text class="node-life" x="380" y="229">SCOPED</text>
+              </g>
+              <g class="term">
+                <circle cx="18" cy="52" r="3"/><circle cx="118" cy="52" r="3"/>
+                <circle cx="196" cy="48" r="3"/><circle cx="300" cy="48" r="3"/>
+                <circle cx="18" cy="248" r="3"/><circle cx="460" cy="248" r="3"/>
+              </g>
+            </svg>
+          </div>
+          <div class="rig-readout">
+            <b>CHECK</b><span id="hero-check">—</span>
+            <b>TOPO</b><span id="hero-topo">—</span>
+            <b>TRACE</b><span id="hero-trace">—</span>
+          </div>
+          <div class="rig-cap"><span>src/examples/browser → moondi.js</span><span>Module::check + Scope</span></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="bus" aria-hidden="true"></div></div>
+
+    <section class="section" id="features">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Terminal rail</span>
+          <h2>Six terminals, bolted to one rail</h2>
+          <p class="lead">Everything a service graph needs, with no runtime type names, no reflection table, and no hidden globals. Each feature is part of the same small container.</p>
+        </div>
+        <div class="terminal-rail">
+          <div class="terminal-grid">
+            <article class="terminal reveal">
+              <span class="terminal-screw top" aria-hidden="true"></span>
+              <div class="terminal-inner">
+                <div class="terminal-num">01</div>
+                <h3>Heterogeneous keys</h3>
+                <p><code>Key[T]</code>, <code>Qualifier</code>, <code>SetKey[T]</code> and <code>MapKey[K, V]</code> resolve typed services without an <code>Any</code> or unsafe cast.</p>
+                <div class="terminal-code"><b>key</b>("db", qualifier=Named("primary"))</div>
+              </div>
+              <span class="terminal-screw bottom" aria-hidden="true"></span>
+            </article>
+            <article class="terminal reveal reveal-2">
+              <span class="terminal-screw top" aria-hidden="true"></span>
+              <div class="terminal-inner">
+                <div class="terminal-num">02</div>
+                <h3>Three lifetimes</h3>
+                <p><code>Singleton</code>, <code>Scoped</code> and <code>Transient</code> bind an instance to the container, a scope, or a single resolution.</p>
+                <div class="terminal-code"><b>lifetime</b>=Singleton | Scoped | Transient</div>
+              </div>
+              <span class="terminal-screw bottom" aria-hidden="true"></span>
+            </article>
+            <article class="terminal reveal reveal-3">
+              <span class="terminal-screw top" aria-hidden="true"></span>
+              <div class="terminal-inner">
+                <div class="terminal-num">03</div>
+                <h3>Error-aware teardown</h3>
+                <p>Scope cleanup runs in LIFO order and receives <code>Some(error)</code> on rollback or <code>None</code> on commit, like a database transaction.</p>
+                <div class="terminal-code"><b>close</b>(failure? : Error)</div>
+              </div>
+              <span class="terminal-screw bottom" aria-hidden="true"></span>
+            </article>
+            <article class="terminal reveal">
+              <span class="terminal-screw top" aria-hidden="true"></span>
+              <div class="terminal-inner">
+                <div class="terminal-num">04</div>
+                <h3>Async singleflight</h3>
+                <p><code>provide_async</code> with <code>get_async</code> coalesces concurrent resolutions of one key in a scope into a single build.</p>
+                <div class="terminal-code"><b>get_async</b>(client_key) × 100 → 1 build</div>
+              </div>
+              <span class="terminal-screw bottom" aria-hidden="true"></span>
+            </article>
+            <article class="terminal reveal reveal-2">
+              <span class="terminal-screw top" aria-hidden="true"></span>
+              <div class="terminal-inner">
+                <div class="terminal-num">05</div>
+                <h3>Decorators &amp; doubles</h3>
+                <p><code>decorate</code> wraps an existing binding; <code>with_value</code> and <code>with_override</code> swap in test doubles without changing callers.</p>
+                <div class="terminal-code"><b>container</b>.with_value(db_key, fake)</div>
+              </div>
+              <span class="terminal-screw bottom" aria-hidden="true"></span>
+            </article>
+            <article class="terminal reveal reveal-3">
+              <span class="terminal-screw top" aria-hidden="true"></span>
+              <div class="terminal-inner">
+                <div class="terminal-num">06</div>
+                <h3>Static DAG checks</h3>
+                <p><code>Module::check()</code> and <code>cmd/di</code> reject missing bindings, cycles and captive dependencies with the source location; export DOT or JSON.</p>
+                <div class="terminal-code"><b>check</b>() · to_dot() · to_graph_json()</div>
+              </div>
+              <span class="terminal-screw bottom" aria-hidden="true"></span>
+            </article>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="bus" aria-hidden="true"></div></div>
+
+    <section class="section">
+      <div class="wrap home-cta-grid">
+        <div>
+          <span class="kicker">Quick start</span>
+          <h2 style="margin:9px 0 14px">One key, one module, one scope</h2>
+          <p class="lead">Add the module, declare a typed key, register a provider and resolve it through a scope. The same code compiles for every MoonBit target.</p>
+          <ul class="rail-list">
+            <li>Keys carry the value type; no registry lookup by string at runtime.</li>
+            <li><code>Container::run</code> opens a scope, runs your function and tears the scope down.</li>
+            <li><code>scope[key]</code> is subscript syntax over the same typed resolver.</li>
+            <li>Missing bindings, cycles and captive dependencies raise <code>DiError</code> with a call site.</li>
+          </ul>
+        </div>
+        <div>
+          <div class="codeblock">
+          <div class="codehead"><span class="codefile">quick_start.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let port_key : @moondi.Key[Int] = @moondi.key("port")
+let mod_ = @moondi.di_module().provide(port_key, _ =&gt; 8080, lifetime=Singleton)
+let container = @moondi.Container::of([mod_])
+let port = container.run(scope =&gt; scope[port_key])
+assert_eq(port, 8080)
+println("port=\{port}")</code></pre>
+        </div>
+          <span class="output-label">output</span>
+        <pre class="output"><code>port=8080</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap split">
+        <div>
+          <span class="kicker">Scopes</span>
+          <h2 style="margin:9px 0 14px">Lifetimes run in one direction</h2>
+          <p class="lead">A binding may depend on the same lifetime or a shorter-lived one. Capturing a <code>Scoped</code> value inside a <code>Singleton</code> is rejected before any request arrives.</p>
+          <div class="scope-ladder">
+            <div class="scope-row">
+              <div class="scope-name">Singleton</div>
+              <p>Built once per container and shared across scopes. <code>teardown</code> runs from <code>Container::stop</code>.</p>
+            </div>
+            <div class="scope-row">
+              <div class="scope-name">Scoped</div>
+              <p>Built once per scope and shared inside it. <code>close</code> or <code>close_async</code> tears it down in LIFO order.</p>
+            </div>
+            <div class="scope-row">
+              <div class="scope-name">Transient</div>
+              <p>A new value on every resolution; its teardown is queued with the owning scope.</p>
+            </div>
+          </div>
+        </div>
+        <div class="plate plate--rivet" style="padding:22px 22px 20px">
+          <span class="kicker">Dual lifetime discipline</span>
+          <h3 style="margin:10px 0 12px;font-size:30px;text-transform:uppercase">Dynamic or static, same graph</h3>
+          <p style="color:var(--ink-soft);font-size:14.5px">Build modules in code with <code>provide</code>, or annotate providers with <code>#di.provide</code> and let <code>cmd/di</code> emit the registration module and static wiring. Both routes run the same <code>Module::check()</code> rules.</p>
+          <div class="codeblock">
+          <div class="codehead"><span class="codefile">providers.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>#di.provide(key="clock", lifetime="Singleton")
+fn provide_clock() -&gt; Int {
+  1_700_000_000
+}
+
+#di.provide(key="session", lifetime="Scoped")
+fn provide_session(clock : Int) -&gt; String {
+  "session@\{clock}"
+}</code></pre>
+        </div>
+          <p class="mini-note">Run <code>moonx moonbitstack/moondi/cmd/di</code> over annotated files to generate keys and <code>generated_module()</code>.</p>
+        </div>
+      </div>
+    </section>
+
+    <div class="wrap"><div class="bus" aria-hidden="true"></div></div>
+
+    <section class="section">
+      <div class="wrap split" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)">
+        <div>
+          <span class="kicker">Before the first request</span>
+          <h2 style="margin:9px 0 14px">Reject the graph, not the request</h2>
+          <p class="lead">Captive dependencies, cycles and missing bindings are caught by <code>Module::check()</code> and by <code>Container::of()</code>. Diagnostics point at the declaration or resolution line and carry the full structured error.</p>
+          <div class="rail-left warn">
+            <p><strong>Captive dependency:</strong> <code>req</code> is <code>Singleton</code>, <code>cfg</code> is <code>Scoped</code>. A long-lived holder would keep a per-request value alive; the container refuses to build it.</p>
+          </div>
+        </div>
+        <div>
+          <div class="codeblock">
+          <div class="codehead"><span class="codefile">check_graph.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let cfg : @moondi.Key[String] = @moondi.key("cfg")
+let req : @moondi.Key[String] = @moondi.key("req")
+let bad_mod = @moondi.di_module()
+  .provide(cfg, _ =&gt; "prod", lifetime=Scoped)
+  .provide(req, scope =&gt; scope[cfg], lifetime=Singleton, deps=[cfg.id()])
+let rejected : Result[Unit, Error] = Ok(bad_mod.check()) catch { e =&gt; Err(e) }
+assert_true(rejected is Err(_))
+match rejected {
+  Err(@moondi.CaptiveDependency(holder~, captive~, ..)) =&gt; {
+    assert_eq(holder, "req")
+    assert_eq(captive, "cfg")
+  }
+  _ =&gt; fail("expected CaptiveDependency")
+}
+let db_key : @moondi.Key[String] = @moondi.key("db")
+let repo_key : @moondi.Key[String] = @moondi.key("repo")
+let good_mod = @moondi.di_module()
+  .provide(db_key, _ =&gt; "pg", lifetime=Singleton)
+  .provide(repo_key, scope =&gt; scope[db_key], deps=[db_key.id()])
+good_mod.check()
+let dot = good_mod.to_dot()
+assert_true(dot.contains("\"repo\" -&gt; \"db\""))
+assert_true(good_mod.to_graph_json().contains("\"edges\":["))
+println(dot)</code></pre>
+        </div>
+          <span class="output-label">output</span>
+        <pre class="output"><code>digraph moondi {
+  "db" [label="db (Singleton)"];
+  "repo" [label="repo (Scoped)"];
+  "repo" -&gt; "db";
+}</code></pre>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="wrap">
+        <div class="plate plate--rivet" style="padding:28px 28px 26px;display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:center">
+          <div style="max-width:640px">
+            <span class="kicker">Wiring Bench</span>
+            <h2 style="margin:9px 0 10px">Flip breakers. Watch the DAG answer.</h2>
+            <p style="margin:0;color:var(--ink-soft)">The demo runs the compiled MoonBit engine in your browser: toggle modules, inject a cycle, a captive dependency or a rollback, and inspect the topological order, scope trace and exported graph.</p>
+          </div>
+          <div class="btn-row">
+            <a class="btn" href="demo.html">Open the bench</a>
+            <a class="btn btn--ghost" href="api.html">API reference</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+  <footer class="site-footer">
+    <div class="footer-bus" aria-hidden="true"></div>
+    <div class="footer-inner">
+      <div class="footer-brand">
+        <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
+          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
+          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
+          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+        </svg>
+        <div>
+          <strong>moondi</strong>
+          <span>type-safe dependency wiring for MoonBit</span>
+        </div>
+      </div>
+      <nav class="footer-nav" aria-label="Footer navigation">
+        <a href="index.html">Home</a>
+        <a href="guide.html">Guide</a>
+        <a href="demo.html">Wiring Bench</a>
+        <a href="api.html">API reference</a>
+        <a href="https://mooncakes.io/docs/moonbitstack/moondi">mooncakes</a>
+        <a href="https://github.com/moonbitstack/moondi">GitHub</a>
+      </nav>
+      <div class="footer-meta">Apache-2.0 · moonbitstack/moondi · wasm, wasm-gc, js and native</div>
+    </div>
+  </footer>
+</body>
+</html>
