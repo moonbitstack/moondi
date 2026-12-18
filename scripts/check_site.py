@@ -73,6 +73,10 @@ def check_page(page: str) -> None:
             fail(f"{page}: favicon SVG attributes must use single quotes")
         if "#" in m.group(1):
             fail(f"{page}: favicon data URI has an unescaped #")
+        if "%25" in m.group(1):
+            fail(f"{page}: favicon data URI is double-encoded")
+        if "C97A3D" not in decoded and "c97a3d" not in decoded.lower():
+            fail(f"{page}: favicon does not encode the busbar mark colours")
     if "sessionStorage" not in text:
         fail(f"{page}: theme boot script must use sessionStorage")
     if CJK.search(text):

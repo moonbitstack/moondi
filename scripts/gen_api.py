@@ -16,20 +16,37 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "api.html"
 
 FAVICON_SVG = (
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 96 96'>"
-    "<path d='M64 13 L64 78' fill='none' stroke='%23C97A3C' stroke-width='10' stroke-linecap='round'/>"
-    "<path d='M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78' fill='none' stroke='%232D8D85' stroke-width='10' stroke-linecap='round'/>"
-    "<path d='M82 37 L82 82' fill='none' stroke='%23C97A3C' stroke-width='10' stroke-linecap='round'/>"
-    "<circle cx='82' cy='18' r='6' fill='%23C97A3C'/></svg>"
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='6 6 84 84'>"
+    "<g fill='none' stroke-linecap='round' stroke-linejoin='round'>"
+    "<path d='M51 15 V81 H75' stroke='#C97A3D' stroke-width='15'/>"
+    "<path d='M75 43 V81' stroke='#C97A3D' stroke-width='15'/>"
+    "<circle cx='75' cy='24' r='8.4' fill='#C97A3D'/>"
+    "<path d='M51 36 C36 32 20 41 20 57 C20 73 36 82 51 78' stroke='#26857D' stroke-width='15'/>"
+    "</g></svg>"
 )
 FAVICON = "data:image/svg+xml," + quote(FAVICON_SVG, safe="'/:=.,")
 
 BRAND_MARK = """<svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
-          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
-          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
-          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
-          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+          <path d="M51 15 V81 H75" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M75 43 V81" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round"/>
+          <circle cx="75" cy="24" r="7.8" fill="url(#moondi-bus)"/>
+          <path d="M51 36 C36 32 20 41 20 57 C20 73 36 82 51 78" fill="none" stroke="url(#moondi-ring)" stroke-width="13" stroke-linecap="round"/>
         </svg>"""
+
+LOGO_DEFS = """<svg class="logo-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="moondi-bus" gradientUnits="userSpaceOnUse" x1="26" y1="8" x2="86" y2="90">
+        <stop offset="0" stop-color="#F5C28F"/>
+        <stop offset=".42" stop-color="#D78746"/>
+        <stop offset="1" stop-color="#8C4A23"/>
+      </linearGradient>
+      <linearGradient id="moondi-ring" gradientUnits="userSpaceOnUse" x1="14" y1="84" x2="56" y2="26">
+        <stop offset="0" stop-color="#164B47"/>
+        <stop offset=".55" stop-color="#2C8E84"/>
+        <stop offset="1" stop-color="#6FD4C6"/>
+      </linearGradient>
+    </defs>
+  </svg>"""
 
 GITHUB_ICON = """<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M12 .6C5.7.6.6 5.7.6 12c0 5 3.3 9.3 7.8 10.8.6.1.8-.3.8-.6v-2c-3.2.7-3.9-1.4-3.9-1.4-.5-1.3-1.3-1.7-1.3-1.7-1-.7.1-.7.1-.7 1.2.1 1.8 1.2 1.8 1.2 1 1.8 2.7 1.3 3.4 1 .1-.8.4-1.3.7-1.6-2.5-.3-5.2-1.3-5.2-5.7 0-1.3.5-2.3 1.2-3.1-.1-.3-.5-1.5.1-3.1 0 0 1-.3 3.2 1.2a11 11 0 0 1 5.8 0c2.2-1.5 3.2-1.2 3.2-1.2.6 1.6.2 2.8.1 3.1.8.8 1.2 1.8 1.2 3.1 0 4.4-2.7 5.4-5.2 5.7.4.4.8 1.1.8 2.2v3.3c0 .3.2.7.8.6 4.6-1.5 7.8-5.8 7.8-10.8C23.4 5.7 18.3.6 12 .6z"/></svg>"""
 
@@ -590,6 +607,7 @@ pub fn generated_module() -&gt; @moondi.Module {{ ... }}</code></pre>
   <script src="assets/site.js" data-engine="engine/moondi.js" defer></script>
 </head>
 <body>
+  {LOGO_DEFS}
   {header()}
   <main id="main">
 {body}

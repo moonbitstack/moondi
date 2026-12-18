@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#e9e3d5">
   <meta name="description" content="moondi is a type-safe dependency injection container and compile-time DAG wiring library for MoonBit, with typed heterogeneous keys, scoped lifecycles, async singleflight and error-aware LIFO teardown.">
   <title>Type-safe wiring, no reflection · moondi</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='0%200%2096%2096'%3E%3Cpath%20d='M64%2013%20L64%2078'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M64%2030%20C44%2030%2019%2037%2019%2054%20C19%2072%2044%2082%2064%2078'%20fill='none'%20stroke='%25232D8D85'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Cpath%20d='M82%2037%20L82%2082'%20fill='none'%20stroke='%2523C97A3C'%20stroke-width='10'%20stroke-linecap='round'/%3E%3Ccircle%20cx='82'%20cy='18'%20r='6'%20fill='%2523C97A3C'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='6%206%2084%2084'%3E%3Cg%20fill='none'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M51%2015%20V81%20H75'%20stroke='%23C97A3D'%20stroke-width='15'/%3E%3Cpath%20d='M75%2043%20V81'%20stroke='%23C97A3D'%20stroke-width='15'/%3E%3Ccircle%20cx='75'%20cy='24'%20r='8.4'%20fill='%23C97A3D'/%3E%3Cpath%20d='M51%2036%20C36%2032%2020%2041%2020%2057%20C20%2073%2036%2082%2051%2078'%20stroke='%2326857D'%20stroke-width='15'/%3E%3C/g%3E%3C/svg%3E">
   <script>
       (function () {
         try {
@@ -32,15 +32,29 @@
   
 </head>
 <body>
+  <svg class="logo-defs" width="0" height="0" aria-hidden="true" focusable="false">
+    <defs>
+      <linearGradient id="moondi-bus" gradientUnits="userSpaceOnUse" x1="26" y1="8" x2="86" y2="90">
+        <stop offset="0" stop-color="#F5C28F"/>
+        <stop offset=".42" stop-color="#D78746"/>
+        <stop offset="1" stop-color="#8C4A23"/>
+      </linearGradient>
+      <linearGradient id="moondi-ring" gradientUnits="userSpaceOnUse" x1="14" y1="84" x2="56" y2="26">
+        <stop offset="0" stop-color="#164B47"/>
+        <stop offset=".55" stop-color="#2C8E84"/>
+        <stop offset="1" stop-color="#6FD4C6"/>
+      </linearGradient>
+    </defs>
+  </svg>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header">
     <div class="header-inner">
       <a class="brand" href="index.html" aria-label="moondi home">
         <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
-          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
-          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
-          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
-          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+          <path d="M51 15 V81 H75" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M75 43 V81" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round"/>
+          <circle cx="75" cy="24" r="7.8" fill="url(#moondi-bus)"/>
+          <path d="M51 36 C36 32 20 41 20 57 C20 73 36 82 51 78" fill="none" stroke="url(#moondi-ring)" stroke-width="13" stroke-linecap="round"/>
         </svg>
         <span class="brand-text">
           <span class="brand-name">moondi</span>
@@ -94,56 +108,109 @@
 
         <div class="rig plate plate--rivet reveal reveal-2" id="hero-live">
           <div class="rig-head">
-            <span class="rig-title">DIN 01 · live dependency rig</span>
+            <div class="rig-heading">
+              <span class="rig-eyebrow">MD-01 · LIVE RIG</span>
+              <span class="rig-title">Dependency wiring on DIN rail</span>
+            </div>
             <span class="rig-badge">Engine loading...</span>
           </div>
-          <div class="rig-screen">
-            <svg class="schematic" viewBox="0 0 480 300" role="img" aria-label="Dependency graph from config to api">
-              <line x1="0" y1="26" x2="480" y2="26" stroke="rgba(217,143,82,.55)" stroke-width="2"/>
-              <line x1="0" y1="274" x2="480" y2="274" stroke="rgba(217,143,82,.42)" stroke-width="2"/>
-              <path class="wire is-live" d="M118 74 C150 74 164 74 196 74"/>
-              <path class="wire is-live" d="M118 92 C124 150 148 178 196 178"/>
-              <path class="wire is-live" d="M300 74 C328 74 342 74 370 74"/>
-              <path class="wire is-live" d="M300 74 C330 108 348 186 370 196"/>
-              <path class="wire is-live" d="M300 196 C322 196 338 196 360 196"/>
-              <path class="wire-pulse" d="M118 74 C150 74 164 74 196 74"/>
-              <path class="wire-pulse" d="M300 74 C328 74 342 74 370 74"/>
-              <path class="wire-pulse" d="M300 196 C322 196 338 196 360 196"/>
-              <g class="node">
-                <rect x="18" y="56" width="100" height="44"/>
-                <circle class="screw" cx="27" cy="78" r="4"/><line class="screw-slot" x1="25" y1="76" x2="29" y2="80"/>
-                <text class="node-key" x="38" y="77">config</text>
-                <text class="node-life" x="38" y="89">SINGLETON</text>
+          <div class="rig-screen scroll">
+            <svg class="schematic" viewBox="0 0 560 314" role="img" aria-label="Wiring diagram: config feeds db and auth; db feeds repo; auth feeds remote and api; repo feeds api; nonce is a standalone spare terminal">
+              <line class="rail-edge" x1="12" y1="14" x2="548" y2="14"/>
+              <line class="rail-edge dim" x1="12" y1="300" x2="548" y2="300"/>
+              <rect class="din-rail" x="10" y="75" width="540" height="16" rx="2"/>
+              <line class="din-rail-line" x1="14" y1="83" x2="546" y2="83"/>
+              <rect class="din-rail" x="10" y="161" width="540" height="16" rx="2"/>
+              <line class="din-rail-line" x1="14" y1="169" x2="546" y2="169"/>
+              <rect class="din-rail" x="10" y="247" width="540" height="16" rx="2"/>
+              <line class="din-rail-line" x1="14" y1="255" x2="546" y2="255"/>
+              <text class="col-label" x="22" y="42">01 · INFRA</text>
+              <line class="col-rule" x1="22" y1="49" x2="162" y2="49"/>
+              <text class="col-label" x="210" y="42">02 · AUTH</text>
+              <line class="col-rule" x1="210" y1="49" x2="350" y2="49"/>
+              <text class="col-label" x="398" y="42">03 · BIZ</text>
+              <line class="col-rule" x1="398" y1="49" x2="538" y2="49"/>
+              <path class="wire-trace" d="M92 146 V94 Q92 83 103 83 H210"/>
+              <path class="wire-live" d="M92 146 V94 Q92 83 103 83 H210" style="animation-delay:-.4s"/>
+              <path class="wire-trace" d="M162 169 H210"/>
+              <path class="wire-trace" d="M350 83 H398"/>
+              <path class="wire-live" d="M350 83 H398" style="animation-delay:-1.3s"/>
+              <path class="wire-trace" d="M280 192 V232"/>
+              <path class="wire-live" d="M280 192 V232" style="animation-delay:-2.1s"/>
+              <path class="wire-trace" d="M468 106 V146"/>
+              <path class="wire-trace" d="M350 169 H398"/>
+              <path class="wire-live" d="M350 169 H398" style="animation-delay:-.9s"/>
+              <path class="wire-stub" d="M398 255 H382"/>
+              <g class="enode">
+                <path class="enode-body" d="M29 146 H155 L162 153 V185 L155 192 H29 L22 185 V153 Z"/>
+                <circle class="enode-screw" cx="31" cy="169" r="3.6"/><line class="enode-slot" x1="29.4" y1="167.6" x2="32.6" y2="170.4"/>
+                <circle class="enode-screw" cx="153" cy="169" r="3.6"/><line class="enode-slot" x1="151.4" y1="170.4" x2="154.6" y2="167.6"/>
+                <circle class="enode-led" cx="43" cy="162" r="3"/>
+                <text class="enode-key" x="52" y="166">config</text>
+                <text class="enode-life" x="52" y="180">SINGLETON</text>
               </g>
-              <g class="node">
-                <rect x="196" y="52" width="104" height="44"/>
-                <circle class="screw" cx="205" cy="74" r="4"/><line class="screw-slot" x1="203" y1="72" x2="207" y2="76"/>
-                <text class="node-key" x="216" y="73">db</text>
-                <text class="node-life" x="216" y="85">SINGLETON</text>
+              <g class="enode">
+                <path class="enode-body" d="M217 60 H343 L350 67 V99 L343 106 H217 L210 99 V67 Z"/>
+                <circle class="enode-screw" cx="219" cy="83" r="3.6"/><line class="enode-slot" x1="217.4" y1="81.6" x2="220.6" y2="84.4"/>
+                <circle class="enode-screw" cx="341" cy="83" r="3.6"/><line class="enode-slot" x1="339.4" y1="84.4" x2="342.6" y2="81.6"/>
+                <circle class="enode-led" cx="231" cy="76" r="3"/>
+                <text class="enode-key" x="240" y="80">db</text>
+                <text class="enode-life" x="240" y="94">SINGLETON</text>
               </g>
-              <g class="node">
-                <rect x="196" y="156" width="104" height="44"/>
-                <circle class="screw" cx="205" cy="178" r="4"/><line class="screw-slot" x1="203" y1="176" x2="207" y2="180"/>
-                <text class="node-key" x="216" y="177">auth</text>
-                <text class="node-life" x="216" y="189">SCOPED</text>
+              <g class="enode">
+                <path class="enode-body" d="M217 146 H343 L350 153 V185 L343 192 H217 L210 185 V153 Z"/>
+                <circle class="enode-screw" cx="219" cy="169" r="3.6"/><line class="enode-slot" x1="217.4" y1="167.6" x2="220.6" y2="170.4"/>
+                <circle class="enode-screw" cx="341" cy="169" r="3.6"/><line class="enode-slot" x1="339.4" y1="170.4" x2="342.6" y2="167.6"/>
+                <circle class="enode-led" cx="231" cy="162" r="3"/>
+                <text class="enode-key" x="240" y="166">auth</text>
+                <text class="enode-life" x="240" y="180">SCOPED</text>
               </g>
-              <g class="node">
-                <rect x="370" y="152" width="94" height="44"/>
-                <circle class="screw" cx="379" cy="174" r="4"/><line class="screw-slot" x1="377" y1="172" x2="381" y2="176"/>
-                <text class="node-key" x="390" y="173">repo</text>
-                <text class="node-life" x="390" y="185">SCOPED</text>
+              <g class="enode">
+                <path class="enode-body" d="M217 232 H343 L350 239 V271 L343 278 H217 L210 271 V239 Z"/>
+                <circle class="enode-screw" cx="219" cy="255" r="3.6"/><line class="enode-slot" x1="217.4" y1="253.6" x2="220.6" y2="256.4"/>
+                <circle class="enode-screw" cx="341" cy="255" r="3.6"/><line class="enode-slot" x1="339.4" y1="256.4" x2="342.6" y2="253.6"/>
+                <circle class="enode-led" cx="231" cy="248" r="3"/>
+                <text class="enode-key" x="240" y="252">remote</text>
+                <text class="enode-life" x="240" y="266">SCOPED · ASYNC</text>
               </g>
-              <g class="node">
-                <rect x="360" y="196" width="104" height="44"/>
-                <circle class="screw" cx="369" cy="218" r="4"/><line class="screw-slot" x1="367" y1="216" x2="371" y2="220"/>
-                <text class="node-key" x="380" y="217">api</text>
-                <text class="node-life" x="380" y="229">SCOPED</text>
+              <g class="enode">
+                <path class="enode-body" d="M405 60 H531 L538 67 V99 L531 106 H405 L398 99 V67 Z"/>
+                <circle class="enode-screw" cx="407" cy="83" r="3.6"/><line class="enode-slot" x1="405.4" y1="81.6" x2="408.6" y2="84.4"/>
+                <circle class="enode-screw" cx="529" cy="83" r="3.6"/><line class="enode-slot" x1="527.4" y1="84.4" x2="530.6" y2="81.6"/>
+                <circle class="enode-led" cx="419" cy="76" r="3"/>
+                <text class="enode-key" x="428" y="80">repo</text>
+                <text class="enode-life" x="428" y="94">SCOPED</text>
               </g>
-              <g class="term">
-                <circle cx="18" cy="52" r="3"/><circle cx="118" cy="52" r="3"/>
-                <circle cx="196" cy="48" r="3"/><circle cx="300" cy="48" r="3"/>
-                <circle cx="18" cy="248" r="3"/><circle cx="460" cy="248" r="3"/>
+              <g class="enode">
+                <path class="enode-body" d="M405 146 H531 L538 153 V185 L531 192 H405 L398 185 V153 Z"/>
+                <circle class="enode-screw" cx="407" cy="169" r="3.6"/><line class="enode-slot" x1="405.4" y1="167.6" x2="408.6" y2="170.4"/>
+                <circle class="enode-screw" cx="529" cy="169" r="3.6"/><line class="enode-slot" x1="527.4" y1="170.4" x2="530.6" y2="167.6"/>
+                <circle class="enode-led" cx="419" cy="162" r="3"/>
+                <text class="enode-key" x="428" y="166">api</text>
+                <text class="enode-life" x="428" y="180">SCOPED</text>
               </g>
+              <g class="enode">
+                <path class="enode-body" d="M405 232 H531 L538 239 V271 L531 278 H405 L398 271 V239 Z"/>
+                <circle class="enode-screw" cx="407" cy="255" r="3.6"/><line class="enode-slot" x1="405.4" y1="253.6" x2="408.6" y2="256.4"/>
+                <circle class="enode-screw" cx="529" cy="255" r="3.6"/><line class="enode-slot" x1="527.4" y1="256.4" x2="530.6" y2="253.6"/>
+                <circle class="enode-led" cx="419" cy="248" r="3"/>
+                <text class="enode-key" x="428" y="252">nonce</text>
+                <text class="enode-life" x="428" y="266">TRANSIENT</text>
+                <text class="enode-tag" x="521" y="266" text-anchor="end">SPARE</text>
+              </g>
+              <circle class="pad" cx="92" cy="146" r="2.5"/>
+              <circle class="pad" cx="210" cy="83" r="2.5"/>
+              <circle class="pad" cx="162" cy="169" r="2.5"/>
+              <circle class="pad" cx="210" cy="169" r="2.5"/>
+              <circle class="pad" cx="350" cy="83" r="2.5"/>
+              <circle class="pad" cx="398" cy="83" r="2.5"/>
+              <circle class="pad" cx="280" cy="192" r="2.5"/>
+              <circle class="pad" cx="280" cy="232" r="2.5"/>
+              <circle class="pad" cx="468" cy="106" r="2.5"/>
+              <circle class="pad" cx="468" cy="146" r="2.5"/>
+              <circle class="pad" cx="350" cy="169" r="2.5"/>
+              <circle class="pad" cx="398" cy="169" r="2.5"/>
+              <circle class="pad is-open" cx="382" cy="255" r="3"/>
             </svg>
           </div>
           <div class="rig-readout">
@@ -151,7 +218,7 @@
             <b>TOPO</b><span id="hero-topo">—</span>
             <b>TRACE</b><span id="hero-trace">—</span>
           </div>
-          <div class="rig-cap"><span>src/examples/browser → moondi.js</span><span>Module::check + Scope</span></div>
+          <div class="rig-cap"><span>src/examples/browser &#8594; moondi.js</span><span>Module::check + Scope</span></div>
         </div>
       </div>
     </section>
@@ -270,17 +337,24 @@ println("port=\{port}")</code></pre>
           <h2 style="margin:9px 0 14px">Lifetimes run in one direction</h2>
           <p class="lead">A binding may depend on the same lifetime or a shorter-lived one. Capturing a <code>Scoped</code> value inside a <code>Singleton</code> is rejected before any request arrives.</p>
           <div class="scope-ladder">
+            <div class="scope-scale" aria-hidden="true"><span>rank 0 · longest</span><span>rank 1</span><span>rank 2 · shortest</span></div>
             <div class="scope-row">
+              <span class="scope-rank">R0</span>
               <div class="scope-name">Singleton</div>
               <p>Built once per container and shared across scopes. <code>teardown</code> runs from <code>Container::stop</code>.</p>
+              <span class="scope-tag">per container</span>
             </div>
             <div class="scope-row">
+              <span class="scope-rank">R1</span>
               <div class="scope-name">Scoped</div>
               <p>Built once per scope and shared inside it. <code>close</code> or <code>close_async</code> tears it down in LIFO order.</p>
+              <span class="scope-tag">per scope</span>
             </div>
             <div class="scope-row">
+              <span class="scope-rank">R2</span>
               <div class="scope-name">Transient</div>
               <p>A new value on every resolution; its teardown is queued with the owning scope.</p>
+              <span class="scope-tag">per resolve</span>
             </div>
           </div>
         </div>
@@ -308,7 +382,7 @@ fn provide_session(clock : Int) -&gt; String {
     <div class="wrap"><div class="bus" aria-hidden="true"></div></div>
 
     <section class="section">
-      <div class="wrap split" style="grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr)">
+      <div class="wrap split split--narrow-left">
         <div>
           <span class="kicker">Before the first request</span>
           <h2 style="margin:9px 0 14px">Reject the graph, not the request</h2>
@@ -355,6 +429,40 @@ println(dot)</code></pre>
       </div>
     </section>
 
+    <section class="section" id="nameplate">
+      <div class="wrap">
+        <div class="section-head">
+          <span class="kicker">Rating plate</span>
+          <h2>Stamped into every release</h2>
+          <p class="lead">Four production targets, a compact dependency set and one proof package. The plate lists what ships in the box; nothing else is needed at runtime.</p>
+        </div>
+        <div class="nameplate reveal">
+          <div class="np-head">
+            <div class="np-brand">
+              <strong>MOONDI</strong>
+              <span>Type-safe dependency wiring · L2 runtime</span>
+            </div>
+            <div class="np-serial"><span>REV</span><b>0.1.0</b></div>
+          </div>
+          <dl class="np-grid">
+            <div class="np-cell"><dt>Model</dt><dd>DI container · L2</dd></div>
+            <div class="np-cell"><dt>Targets</dt><dd>wasm · wasm-gc · js · native</dd></div>
+            <div class="np-cell"><dt>Lifetimes</dt><dd>Singleton ≤ Scoped ≤ Transient</dd></div>
+            <div class="np-cell"><dt>Runtime deps</dt><dd>core + async</dd></div>
+            <div class="np-cell"><dt>Proof</dt><dd>moondi/laws · moon prove</dd></div>
+            <div class="np-cell"><dt>License</dt><dd>Apache-2.0</dd></div>
+          </dl>
+          <div class="np-foot">
+            <div class="np-notes">
+              <span>DIN rail · 6 terminals · zero Any · zero unsafe</span>
+              <span>Source <code>github.com/moonbitstack/moondi</code></span>
+            </div>
+            <span class="np-stamp" aria-label="QC stamp: zero Any"><b>QC PASS</b><span>ZERO ANY</span></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <section class="section">
       <div class="wrap">
         <div class="plate plate--rivet" style="padding:28px 28px 26px;display:flex;flex-wrap:wrap;gap:22px;justify-content:space-between;align-items:center">
@@ -377,10 +485,10 @@ println(dot)</code></pre>
     <div class="footer-inner">
       <div class="footer-brand">
         <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
-          <path d="M64 13 L64 78" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
-          <path d="M64 30 C44 30 19 37 19 54 C19 72 44 82 64 78" fill="none" stroke="var(--teal-hi)" stroke-width="9.5" stroke-linecap="round"/>
-          <path d="M82 37 L82 82" fill="none" stroke="var(--copper)" stroke-width="9.5" stroke-linecap="round"/>
-          <circle cx="82" cy="18" r="6" fill="var(--copper)"/>
+          <path d="M51 15 V81 H75" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M75 43 V81" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round"/>
+          <circle cx="75" cy="24" r="7.8" fill="url(#moondi-bus)"/>
+          <path d="M51 36 C36 32 20 41 20 57 C20 73 36 82 51 78" fill="none" stroke="url(#moondi-ring)" stroke-width="13" stroke-linecap="round"/>
         </svg>
         <div>
           <strong>moondi</strong>
