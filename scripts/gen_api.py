@@ -16,34 +16,41 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "docs" / "api.html"
 
 FAVICON_SVG = (
-    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='6 6 84 84'>"
+    "<svg xmlns='http://www.w3.org/2000/svg' viewBox='10 10 76 76'>"
     "<g fill='none' stroke-linecap='round' stroke-linejoin='round'>"
-    "<path d='M51 15 V81 H75' stroke='#C97A3D' stroke-width='15'/>"
-    "<path d='M75 43 V81' stroke='#C97A3D' stroke-width='15'/>"
-    "<circle cx='75' cy='24' r='8.4' fill='#C97A3D'/>"
-    "<path d='M51 36 C36 32 20 41 20 57 C20 73 36 82 51 78' stroke='#26857D' stroke-width='15'/>"
-    "</g></svg>"
+    "<g stroke='#26857D' stroke-width='11'>"
+    "<path d='M40 19 H29 C23 19 19 23 19 29 V67 C19 73 23 77 29 77 H40'/>"
+    "<path d='M56 19 H67 C73 19 77 23 77 29 V67 C77 73 73 77 67 77 H56'/>"
+    "</g>"
+    "<g stroke='#C97A3D' stroke-width='10'>"
+    "<path d='M33 48 H58'/>"
+    "<path d='M51 39 L63 48 L51 57'/>"
+    "</g></g></svg>"
 )
 FAVICON = "data:image/svg+xml," + quote(FAVICON_SVG, safe="'/:=.,")
 
 BRAND_MARK = """<svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
-          <path d="M51 15 V81 H75" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M75 43 V81" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round"/>
-          <circle cx="75" cy="24" r="7.8" fill="url(#moondi-bus)"/>
-          <path d="M51 36 C36 32 20 41 20 57 C20 73 36 82 51 78" fill="none" stroke="url(#moondi-ring)" stroke-width="13" stroke-linecap="round"/>
+          <g fill="none" stroke="url(#moondi-teal)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M40 19 H29 C23 19 19 23 19 29 V67 C19 73 23 77 29 77 H40"/>
+            <path d="M56 19 H67 C73 19 77 23 77 29 V67 C77 73 73 77 67 77 H56"/>
+          </g>
+          <g fill="none" stroke="url(#moondi-copper)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M33 48 H58" stroke-width="10"/>
+            <path d="M51 39 L63 48 L51 57" stroke-width="10"/>
+          </g>
         </svg>"""
 
 LOGO_DEFS = """<svg class="logo-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id="moondi-bus" gradientUnits="userSpaceOnUse" x1="26" y1="8" x2="86" y2="90">
-        <stop offset="0" stop-color="#F5C28F"/>
-        <stop offset=".42" stop-color="#D78746"/>
+      <linearGradient id="moondi-copper" gradientUnits="userSpaceOnUse" x1="18" y1="10" x2="78" y2="86">
+        <stop offset="0" stop-color="#F7C99A"/>
+        <stop offset=".45" stop-color="#D78746"/>
         <stop offset="1" stop-color="#8C4A23"/>
       </linearGradient>
-      <linearGradient id="moondi-ring" gradientUnits="userSpaceOnUse" x1="14" y1="84" x2="56" y2="26">
-        <stop offset="0" stop-color="#164B47"/>
-        <stop offset=".55" stop-color="#2C8E84"/>
-        <stop offset="1" stop-color="#6FD4C6"/>
+      <linearGradient id="moondi-teal" gradientUnits="userSpaceOnUse" x1="14" y1="84" x2="82" y2="14">
+        <stop offset="0" stop-color="#155450"/>
+        <stop offset=".55" stop-color="#2F958C"/>
+        <stop offset="1" stop-color="#8AD8CC"/>
       </linearGradient>
     </defs>
   </svg>"""

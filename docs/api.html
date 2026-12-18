@@ -6,7 +6,7 @@
   <meta name="theme-color" content="#e9e3d5">
   <meta name="description" content="Complete API reference for moonbitstack/moondi, generated from pkg.generated.mbti and source documentation.">
   <title>API reference · moondi</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='6%206%2084%2084'%3E%3Cg%20fill='none'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cpath%20d='M51%2015%20V81%20H75'%20stroke='%23C97A3D'%20stroke-width='15'/%3E%3Cpath%20d='M75%2043%20V81'%20stroke='%23C97A3D'%20stroke-width='15'/%3E%3Ccircle%20cx='75'%20cy='24'%20r='8.4'%20fill='%23C97A3D'/%3E%3Cpath%20d='M51%2036%20C36%2032%2020%2041%2020%2057%20C20%2073%2036%2082%2051%2078'%20stroke='%2326857D'%20stroke-width='15'/%3E%3C/g%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns='http://www.w3.org/2000/svg'%20viewBox='10%2010%2076%2076'%3E%3Cg%20fill='none'%20stroke-linecap='round'%20stroke-linejoin='round'%3E%3Cg%20stroke='%2326857D'%20stroke-width='11'%3E%3Cpath%20d='M40%2019%20H29%20C23%2019%2019%2023%2019%2029%20V67%20C19%2073%2023%2077%2029%2077%20H40'/%3E%3Cpath%20d='M56%2019%20H67%20C73%2019%2077%2023%2077%2029%20V67%20C77%2073%2073%2077%2067%2077%20H56'/%3E%3C/g%3E%3Cg%20stroke='%23C97A3D'%20stroke-width='10'%3E%3Cpath%20d='M33%2048%20H58'/%3E%3Cpath%20d='M51%2039%20L63%2048%20L51%2057'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E">
   <script>
       (function () {
         try {
@@ -33,15 +33,15 @@
 <body>
   <svg class="logo-defs" width="0" height="0" aria-hidden="true" focusable="false">
     <defs>
-      <linearGradient id="moondi-bus" gradientUnits="userSpaceOnUse" x1="26" y1="8" x2="86" y2="90">
-        <stop offset="0" stop-color="#F5C28F"/>
-        <stop offset=".42" stop-color="#D78746"/>
+      <linearGradient id="moondi-copper" gradientUnits="userSpaceOnUse" x1="18" y1="10" x2="78" y2="86">
+        <stop offset="0" stop-color="#F7C99A"/>
+        <stop offset=".45" stop-color="#D78746"/>
         <stop offset="1" stop-color="#8C4A23"/>
       </linearGradient>
-      <linearGradient id="moondi-ring" gradientUnits="userSpaceOnUse" x1="14" y1="84" x2="56" y2="26">
-        <stop offset="0" stop-color="#164B47"/>
-        <stop offset=".55" stop-color="#2C8E84"/>
-        <stop offset="1" stop-color="#6FD4C6"/>
+      <linearGradient id="moondi-teal" gradientUnits="userSpaceOnUse" x1="14" y1="84" x2="82" y2="14">
+        <stop offset="0" stop-color="#155450"/>
+        <stop offset=".55" stop-color="#2F958C"/>
+        <stop offset="1" stop-color="#8AD8CC"/>
       </linearGradient>
     </defs>
   </svg>
@@ -50,10 +50,14 @@
     <div class="header-inner">
       <a class="brand" href="index.html" aria-label="moondi home">
         <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
-          <path d="M51 15 V81 H75" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M75 43 V81" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round"/>
-          <circle cx="75" cy="24" r="7.8" fill="url(#moondi-bus)"/>
-          <path d="M51 36 C36 32 20 41 20 57 C20 73 36 82 51 78" fill="none" stroke="url(#moondi-ring)" stroke-width="13" stroke-linecap="round"/>
+          <g fill="none" stroke="url(#moondi-teal)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M40 19 H29 C23 19 19 23 19 29 V67 C19 73 23 77 29 77 H40"/>
+            <path d="M56 19 H67 C73 19 77 23 77 29 V67 C77 73 73 77 67 77 H56"/>
+          </g>
+          <g fill="none" stroke="url(#moondi-copper)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M33 48 H58" stroke-width="10"/>
+            <path d="M51 39 L63 48 L51 57" stroke-width="10"/>
+          </g>
         </svg>
         <span class="brand-text">
           <span class="brand-name">moondi</span>
@@ -830,10 +834,14 @@ pub fn generated_module() -&gt; @moondi.Module { ... }</code></pre>
     <div class="footer-inner">
       <div class="footer-brand">
         <svg class="brand-mark" viewBox="0 0 96 96" aria-hidden="true">
-          <path d="M51 15 V81 H75" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round" stroke-linejoin="round"/>
-          <path d="M75 43 V81" fill="none" stroke="url(#moondi-bus)" stroke-width="13" stroke-linecap="round"/>
-          <circle cx="75" cy="24" r="7.8" fill="url(#moondi-bus)"/>
-          <path d="M51 36 C36 32 20 41 20 57 C20 73 36 82 51 78" fill="none" stroke="url(#moondi-ring)" stroke-width="13" stroke-linecap="round"/>
+          <g fill="none" stroke="url(#moondi-teal)" stroke-width="11" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M40 19 H29 C23 19 19 23 19 29 V67 C19 73 23 77 29 77 H40"/>
+            <path d="M56 19 H67 C73 19 77 23 77 29 V67 C77 73 73 77 67 77 H56"/>
+          </g>
+          <g fill="none" stroke="url(#moondi-copper)" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M33 48 H58" stroke-width="10"/>
+            <path d="M51 39 L63 48 L51 57" stroke-width="10"/>
+          </g>
         </svg>
         <div>
           <strong>moondi</strong>
