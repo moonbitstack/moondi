@@ -125,6 +125,10 @@ A binding may depend on the same lifetime or a shorter-lived one (`Singleton <= 
 | [`src/examples/06_async_singleflight`](src/examples/06_async_singleflight/main.mbt) | `provide_async` and concurrent `get_async` |
 | [`src/examples/07_codegen_annotated`](src/examples/07_codegen_annotated/main.mbt) | `#di.provide` declarations and `Module::check` |
 
+## Conformance
+
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering four-target `moon test --target all`, `moon prove src/laws` formal invariants.
+
 ## License
 
 Apache-2.0. See [LICENSE](LICENSE).
