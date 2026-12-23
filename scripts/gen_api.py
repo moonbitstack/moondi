@@ -153,7 +153,7 @@ def footer():
 # --------------------------------------------------------------------------- doc comments
 DECL_PATTERNS = [
     (re.compile(r"^pub (?:async )?fn(?:\[[^\]]*\])?\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)"), "fn"),
-    (re.compile(r"^pub(?:\([a-z]+\))?\s+struct\s+([A-Za-z0-9_]+)"), "type"),
+    (re.compile(r"^(?:pub(?:\([a-z]+\))?\s+)?struct\s+([A-Za-z0-9_]+)"), "type"),
     (re.compile(r"^pub(?:\([a-z]+\))?\s+enum\s+([A-Za-z0-9_]+)"), "type"),
     (re.compile(r"^pub(?:\([a-z]+\))?\s+suberror\s+([A-Za-z0-9_]+)"), "type"),
     (re.compile(r"^pub\s+type\s+([A-Za-z0-9_]+)"), "type"),
@@ -235,7 +235,7 @@ def classify_block(block: str, section: str):
     lines = block.splitlines()
     head = lines[-1] if lines else block
     # declaration is the first line that begins with `pub`
-    decl = next((ln for ln in lines if ln.startswith("pub")), head)
+    decl = next((ln for ln in lines if ln.startswith("pub") or re.match(r"^type\s+[A-Za-z0-9_]+", ln)), head)
     m = re.match(r"^pub (?:async )?fn(?:\[[^\]]*\])?\s+([A-Za-z0-9_]+(?:::[A-Za-z0-9_]+)?)", decl)
     if m:
         symbol = m.group(1)
@@ -248,6 +248,9 @@ def classify_block(block: str, section: str):
     if m:
         kind = "error" if m.group(1) == "suberror" else "type"
         return {"kind": kind, "symbol": m.group(2), "owner": None, "decl": decl}
+    m = re.match(r"^type\s+([A-Za-z0-9_]+)", decl)
+    if m:
+        return {"kind": "type", "symbol": m.group(1), "owner": None, "decl": decl}
     m = re.match(r"^pub\s+type\s+([A-Za-z0-9_]+)", decl)
     if m:
         return {"kind": "alias", "symbol": m.group(1), "owner": None, "decl": decl}

@@ -14,13 +14,13 @@ priv struct InFlightEntry {
 /// Compiled dependency container managing singleton cache, test overrides, and lifecycle hooks.
 /// Construct it with `Container::of`, run work in fresh scopes or `run`/`run_async`,
 /// and drive startup/shutdown with `start`/`stop`.
-pub struct Container {
-  priv mod : Module
-  priv overrides : Map[Int32, ErasedBinding]
-  priv singletons : Map[Int32, CachedEntry]
-  priv singleton_in_flight : Map[Int32, InFlightEntry]
-  priv singleton_teardowns : Array[(Error?) -> Unit]
-  priv singleton_async_teardowns : Array[async (Error?) -> Unit]
+struct Container {
+  mod : Module
+  overrides : Map[Int32, ErasedBinding]
+  singletons : Map[Int32, CachedEntry]
+  singleton_in_flight : Map[Int32, InFlightEntry]
+  singleton_teardowns : Array[(Error?) -> Unit]
+  singleton_async_teardowns : Array[async (Error?) -> Unit]
 }
 
 ///|

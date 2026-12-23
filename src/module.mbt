@@ -49,14 +49,14 @@ priv struct ErasedStopHook {
 ///|
 /// Declarative dependency injection module supporting `+` composition and static validation.
 /// Modules hold providers, decorators, multi-binding contributions, and lifecycle hooks.
-pub struct Module {
-  priv bindings : Map[Int32, ErasedBinding]
-  priv order : Array[Int32]
-  priv decorators : Map[Int32, Array[(Scope, () -> Unit) -> (() -> Unit) raise]]
-  priv set_items : Map[Int32, Array[(Scope) -> Unit raise]]
-  priv map_items : Map[Int32, Array[(Scope) -> Unit raise]]
-  priv start_hooks : Array[ErasedHook]
-  priv stop_hooks : Array[ErasedStopHook]
+struct Module {
+  bindings : Map[Int32, ErasedBinding]
+  order : Array[Int32]
+  decorators : Map[Int32, Array[(Scope, () -> Unit) -> (() -> Unit) raise]]
+  set_items : Map[Int32, Array[(Scope) -> Unit raise]]
+  map_items : Map[Int32, Array[(Scope) -> Unit raise]]
+  start_hooks : Array[ErasedHook]
+  stop_hooks : Array[ErasedStopHook]
 }
 
 ///|

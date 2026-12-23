@@ -12,12 +12,12 @@ fn alloc_key_id() -> Int32 {
 /// Type-safe heterogeneous service key backed by a transient delivery slot.
 /// Zero `Any` and zero `unsafe`: works uniformly on wasm, wasm-gc, js, and native.
 /// Construct one with `key` or `Key::new`; the type parameter `T` fixes the resolved value type.
-pub struct Key[T] {
-  priv id : Int32
-  priv name : String
-  priv qualifier : Qualifier
-  priv loc : SourceLoc
-  priv slot : Ref[T?]
+struct Key[T] {
+  id : Int32
+  name : String
+  qualifier : Qualifier
+  loc : SourceLoc
+  slot : Ref[T?]
 }
 
 ///|
@@ -78,10 +78,10 @@ pub fn[T] Key::label(self : Key[T]) -> String {
 ///|
 /// Multi-binding key for collecting a set of services of type `T`.
 /// Each `Module::into_set` contribution appends one value in declaration order.
-pub struct SetKey[T] {
-  priv id : Int32
-  priv name : String
-  priv slot : Ref[Array[T]?]
+struct SetKey[T] {
+  id : Int32
+  name : String
+  slot : Ref[Array[T]?]
 }
 
 ///|
@@ -111,10 +111,10 @@ pub fn[T] SetKey::name(self : SetKey[T]) -> String {
 ///|
 /// Multi-binding key for collecting a keyed map of services `K -> V`.
 /// Each `Module::into_map` contribution inserts one key-value entry.
-pub struct MapKey[K, V] {
-  priv id : Int32
-  priv name : String
-  priv slot : Ref[Map[K, V]?]
+struct MapKey[K, V] {
+  id : Int32
+  name : String
+  slot : Ref[Map[K, V]?]
 }
 
 ///|

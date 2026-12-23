@@ -1,9 +1,9 @@
 name = "moonbitstack/moondi"
 
-version = "0.1.1"
+version = "0.2.0"
 
 import {
-  "moonbitstack/moonast@0.3.3",
+  "moonbitstack/moonast@0.4.0",
   "moonbitlang/async@0.22.11",
 }
 
@@ -22,7 +22,9 @@ keywords = [
   "lifecycle",
   "codegen",
   "moonast",
-  "moonbit",
+  "guice",
+  "dagger",
+  "wire",
 ]
 
 description = "Type-safe heterogeneous dependency injection container, lifecycle scopes, and compile-time DAG wiring for MoonBit."

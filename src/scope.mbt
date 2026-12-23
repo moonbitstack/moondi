@@ -2,13 +2,13 @@
 /// Request/task/test-case dependency resolution scope with LIFO error-aware teardown.
 /// Scopes cache `Scoped` bindings, create and tear down `Transient` values, and record
 /// cleanup callbacks for `close` or `close_async`.
-pub struct Scope {
-  priv container : Container
-  priv cache : Map[Int32, CachedEntry]
-  priv in_flight : Map[Int32, InFlightEntry]
-  priv building : Array[(Int32, String, Lifetime)]
-  priv teardowns : Array[(Error?) -> Unit]
-  priv async_teardowns : Array[async (Error?) -> Unit]
+struct Scope {
+  container : Container
+  cache : Map[Int32, CachedEntry]
+  in_flight : Map[Int32, InFlightEntry]
+  building : Array[(Int32, String, Lifetime)]
+  teardowns : Array[(Error?) -> Unit]
+  async_teardowns : Array[async (Error?) -> Unit]
 }
 
 ///|

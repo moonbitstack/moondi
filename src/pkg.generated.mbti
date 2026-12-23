@@ -1,4 +1,4 @@
-// Generated using `moon info`, DON'T EDIT IT
+// Generated file, DON'T EDIT IT
 package "moonbitstack/moondi"
 
 import {
@@ -37,9 +37,7 @@ pub(all) struct AsyncProvider[T] {
   teardown : async (T, Error?) -> Unit
 }
 
-pub struct Container {
-  // private fields
-}
+type Container
 pub fn Container::of(Array[Module]) -> Self raise DiError
 pub fn Container::open_scope(Self) -> Scope
 pub fn[R] Container::run(Self, (Scope) -> R raise) -> R raise
@@ -51,9 +49,7 @@ pub fn[T] Container::with_override(Self, Key[T], (Scope) -> T raise, lifetime? :
 #callsite(autofill(loc))
 pub fn[T] Container::with_value(Self, Key[T], T, loc~ : SourceLoc) -> Self
 
-pub struct Key[T] {
-  // private fields
-}
+type Key[T]
 pub fn[T] Key::id(Self[T]) -> Int32
 pub fn[T] Key::label(Self[T]) -> String
 pub fn[T] Key::name(Self[T]) -> String
@@ -68,16 +64,12 @@ pub(all) enum Lifetime {
   Transient
 }
 
-pub struct MapKey[K, V] {
-  // private fields
-}
+type MapKey[K, V]
 pub fn[K, V] MapKey::id(Self[K, V]) -> Int32
 pub fn[K, V] MapKey::name(Self[K, V]) -> String
 pub fn[K, V] MapKey::new(String) -> Self[K, V]
 
-pub struct Module {
-  // private fields
-}
+type Module
 pub fn Module::check(Self) -> Unit raise DiError
 pub fn[T] Module::decorate(Self, Key[T], (T, Scope) -> T raise) -> Self
 pub fn[K : Hash + Eq, V] Module::into_map(Self, MapKey[K, V], K, (Scope) -> V raise) -> Self
@@ -107,9 +99,7 @@ pub(all) enum Qualifier {
   Tagged(String)
 }
 
-pub struct Scope {
-  // private fields
-}
+type Scope
 #alias("_[_]")
 pub fn[T] Scope::at(Self, Key[T]) -> T raise
 pub fn Scope::close(Self, failure? : Error) -> Unit
@@ -122,9 +112,7 @@ pub fn[K : Hash + Eq, V] Scope::get_map(Self, MapKey[K, V]) -> Map[K, V] raise
 pub fn[T] Scope::get_set(Self, SetKey[T]) -> Array[T] raise
 pub fn[T] Scope::try_get(Self, Key[T]) -> T?
 
-pub struct SetKey[T] {
-  // private fields
-}
+type SetKey[T]
 pub fn[T] SetKey::id(Self[T]) -> Int32
 pub fn[T] SetKey::name(Self[T]) -> String
 pub fn[T] SetKey::new(String) -> Self[T]
