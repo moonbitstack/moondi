@@ -1,0 +1,87 @@
+// Generated file, DON'T EDIT IT
+package "moonbitstack/moondi/codegen"
+
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonast/quote",
+}
+
+// Values
+pub fn analyze(Array[@gen.Decl]) -> DiGraph raise
+
+pub fn analyze_sources(Array[(String, String)]) -> DiGraph raise
+
+pub fn render_static_app(DiGraph, app_name? : String) -> @quote.Code raise
+
+pub fn render_topo_proof(DiGraph) -> String
+
+pub fn render_topo_proof_mbt(DiGraph) -> String
+
+// Errors
+
+// Types and methods
+#derive(Eq, @debug.Debug)
+pub(all) struct DiDecorator {
+  target_id : String
+  fn_name : String
+  takes_scope : Bool
+  is_async : Bool
+  file : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiDep {
+  param_name : String
+  key_name : String
+  qualifier : String
+  optional : Bool
+  ty : String
+}
+
+pub struct DiGenerator {
+  emit_static : Bool
+  app_name : String
+}
+pub fn DiGenerator::new(emit_static? : Bool, app_name? : String) -> Self
+pub impl @gen.Generator for DiGenerator
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiGraph {
+  spec : DiModuleSpec
+  nodes : Array[DiNode]
+  decorators : Array[DiDecorator]
+}
+pub fn DiGraph::to_dot(Self) -> String
+pub fn DiGraph::to_graph_json(Self) -> String
+pub fn DiGraph::to_mermaid(Self) -> String
+pub fn DiGraph::topo_order(Self) -> Array[DiNode]
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiModuleSpec {
+  name : String
+  emit_static : Bool
+  app_name : String
+}
+
+#derive(Eq, @debug.Debug)
+pub(all) struct DiNode {
+  id : String
+  key_name : String
+  ident_name : String
+  fn_name : String
+  ty : String
+  lifetime : String
+  rank : Int32
+  qualifier : String
+  teardown : String?
+  is_async : Bool
+  raises : Bool
+  deps : Array[DiDep]
+  file : String
+  line : Int32
+}
+
+// Type aliases
+
+// Traits

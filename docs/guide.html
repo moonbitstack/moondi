@@ -95,7 +95,7 @@
     <div class="wrap guide-layout">
       <aside class="toc" aria-label="Guide contents">
         <div class="toc-panel plate">
-          <div class="toc-title"><span>WIRING MANUAL</span><span>8 STEPS</span></div>
+          <div class="toc-title"><span>WIRING MANUAL</span><span>10 STEPS</span></div>
           <ol class="toc-list">
             <li><a href="#install"><span>01</span>Install and open a container</a></li>
             <li><a href="#keys"><span>02</span>Keys and declared deps</a></li>
@@ -105,6 +105,8 @@
             <li><a href="#lifecycle"><span>06</span>Lifecycle and teardown</a></li>
             <li><a href="#tests"><span>07</span>Test doubles</a></li>
             <li><a href="#static"><span>08</span>Static checks and DOT</a></li>
+            <li><a href="#nested"><span>09</span>Nested scopes, Lazy, and Factory</a></li>
+            <li><a href="#raii"><span>10</span>RAII, config, Tarjan, and StaticApp</a></li>
           </ol>
         </div>
       </aside>
@@ -378,6 +380,48 @@ fn provide_session(clock : Int) -&gt; String {
 }</code></pre>
         </div>
         <p class="mini-note">The same declarations run through <code>moonx moonbitstack/moondi/cmd/di</code> to emit key values, providers and a <code>generated_module()</code>; see the API reference for the generator.</p>
+        </section>
+        <section class="step" id="nested">
+          <div class="step-head"><span class="step-num">STEP 09</span><h2>Nested scopes, Lazy, Factory, and fallback bindings</h2></div>
+          <p>Use <code>Lifetime::Custom(rank~, name~)</code> with <code>Scope::child()</code> for multi-level hierarchies such as <code>Singleton(0) &lt; Tenant(1) &lt; Request(2) &lt; Step(3) &lt; Transient</code>. Child scopes reuse parent instances and dispose only child-owned services on close. Use <code>Lazy[T]</code> to avoid constructing unused heavy services, <code>Factory[A, T]</code> for runtime assisted arguments, and <code>try_provide</code> / <code>get_optional</code> for order-independent framework defaults.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">nested_and_lazy.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let db_named = @moondi.named_key("db", "primary")
+let req_life = @moondi.Lifetime::Custom(rank=2, name="Request")
+let req_key : @moondi.Key[String] = @moondi.key("req")
+let heavy_key : @moondi.Key[String] = @moondi.key("heavy")
+let job_key : @moondi.Key[@moondi.Factory[String, String]] = @moondi.key("job")
+let defaults = @moondi.di_module().try_provide(db_named.as_key(), _ =&gt; "sqlite://fallback", lifetime=Singleton)
+let app_m = @moondi.di_module()
+  .provide(db_named.as_key(), _ =&gt; "pg://primary", lifetime=Singleton)
+  .provide(req_key, _ =&gt; "req-7", lifetime=req_life)
+  .provide(heavy_key, _ =&gt; "heavy-value")
+  .provide_factory(job_key, (s, arg) =&gt; "\{arg}@\{s[db_named.as_key()]}", deps=[db_named.id()])
+let nc = @moondi.Container::of([app_m + defaults])
+@moonsync.with_resource(nc.open_scope(), tenant =&gt; {
+  let lz = tenant.lazy_of(heavy_key)
+  assert_false(lz.is_resolved())
+  assert_eq(tenant[job_key].create("task-1"), "task-1@pg://primary")
+  @moonsync.with_resource(tenant.child(), req =&gt; {
+    assert_eq(req[req_key], "req-7")
+  })
+})</code></pre>
+        </div>
+        </section>
+        <section class="step" id="raii">
+          <div class="step-head"><span class="step-num">STEP 10</span><h2>Config governance, Tarjan diagnostics, and StaticApp</h2></div>
+          <p><code>ContainerConfig</code> merges governance knobs (<code>start_timeout_ms</code>, <code>stop_timeout_ms</code>, <code>strict_check</code>, <code>allow_override</code>, <code>max_depth</code>) through <code>@moonknob.Merge</code>, while <code>Module::check_all()</code> collects every Tarjan SCC cycle, captive dependency, dangling edge, and dead binding in one pass and <code>Module::to_mermaid()</code> renders a Mermaid flowchart.</p>
+        <div class="codeblock">
+          <div class="codehead"><span class="codefile">governance_and_mermaid.mbt</span><button class="copy" type="button">copy</button></div>
+          <pre data-lang="mbt"><code>let (cfg, prov) = @moondi.ContainerConfig::resolve_traced(max_depth=32)
+let cfg_k : @moondi.Key[@moondi.ContainerConfig] = @moondi.key("cfg")
+let prov_k : @moondi.Key[@moonknob.Provenance] = @moondi.key("prov")
+let gm = @moondi.di_module().provide_config(cfg_k, cfg, prov_key=prov_k, provenance=prov)
+assert_true(gm.check_all().is_ok())
+assert_true(gm.to_mermaid().has_prefix("flowchart TD"))
+let gc = @moondi.Container::of_with([gm], config=cfg)
+gc.run(s =&gt; assert_eq(s[cfg_k].max_depth, 32))</code></pre>
+        </div>
         </section>
         
       </div>

@@ -10,4 +10,13 @@ test "moondi formal laws" {
   assert_true(@laws.can_depend(1, 1))
   assert_false(@laws.can_depend(0, 1))
   assert_true(@laws.check_scope_nesting(0, 2))
+  assert_true(@laws.topo_rank_acyclic(3, 1))
+  assert_true(@laws.topo_rank_no_three_cycle(5, 3, 0))
+  assert_eq(@laws.lifo_index(4, 0), 3)
+  assert_eq(@laws.lifo_index(4, 3), 0)
+  assert_true(@laws.check_lifo_involution(5, 1, 3))
+  assert_true(@laws.can_depend_rank(3, 1))
+  assert_false(@laws.can_depend_rank(1, 3))
+  assert_true(@laws.check_multilevel_non_captive(0, 1, 3))
+  assert_true(@laws.check_multilevel_non_captive(1, 2, 2))
 }

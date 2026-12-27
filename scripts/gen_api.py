@@ -156,6 +156,7 @@ DECL_PATTERNS = [
     (re.compile(r"^(?:pub(?:\([a-z]+\))?\s+)?struct\s+([A-Za-z0-9_]+)"), "type"),
     (re.compile(r"^pub(?:\([a-z]+\))?\s+enum\s+([A-Za-z0-9_]+)"), "type"),
     (re.compile(r"^pub(?:\([a-z]+\))?\s+suberror\s+([A-Za-z0-9_]+)"), "type"),
+    (re.compile(r"^pub(?:\([a-z]+\))?\s+trait\s+([A-Za-z0-9_]+)"), "trait"),
     (re.compile(r"^pub\s+type\s+([A-Za-z0-9_]+)"), "type"),
     (re.compile(r"^pub\s+impl\s+(.+?)\s+for\s+([A-Za-z0-9_]+)"), "impl"),
 ]
@@ -195,7 +196,7 @@ def parse_docs(sources: list[Path]):
                     buf = []
                 continue
             if buf:
-                text = "\n".join(x for x in buf if x).strip()
+                text = "\n".join(buf).strip()
                 buf = []
                 if text:
                     for pattern, kind in DECL_PATTERNS:
@@ -228,6 +229,7 @@ KIND_LABEL = {
     "error": "error",
     "alias": "type alias",
     "impl": "implementation",
+    "trait": "trait",
 }
 
 
@@ -248,6 +250,9 @@ def classify_block(block: str, section: str):
     if m:
         kind = "error" if m.group(1) == "suberror" else "type"
         return {"kind": kind, "symbol": m.group(2), "owner": None, "decl": decl}
+    m = re.match(r"^pub(?:\([a-z]+\))?\s+trait\s+([A-Za-z0-9_]+)", decl)
+    if m:
+        return {"kind": "trait", "symbol": m.group(1), "owner": None, "decl": decl}
     m = re.match(r"^type\s+([A-Za-z0-9_]+)", decl)
     if m:
         return {"kind": "type", "symbol": m.group(1), "owner": None, "decl": decl}
@@ -282,7 +287,7 @@ def parse_mbti_reliable(path: Path, package: str):
             section = m.group(1)
             i += 1
             continue
-        if not stripped or stripped.startswith("//") or stripped.startswith("package ") or stripped == "import {":
+        if not stripped or stripped.startswith("//") or stripped.startswith("package ") or stripped == "import {" or stripped.startswith("#derive("):
             if stripped == "import {":
                 while i < len(lines) and lines[i].strip() != "}":
                     i += 1
@@ -295,22 +300,13 @@ def parse_mbti_reliable(path: Path, package: str):
             block.append(lines[i].rstrip())
             depth += lines[i].count("{") - lines[i].count("}")
             i += 1
-        # attached attribute lines: attribute lines accumulate before the declaration
-        while i < len(lines) and lines[i].strip().startswith("#"):
-            block.append(lines[i].rstrip())
-            depth += lines[i].count("{") - lines[i].count("}")
-            i += 1
-            while depth > 0 and i < len(lines):
-                block.append(lines[i].rstrip())
-                depth += lines[i].count("{") - lines[i].count("}")
-                i += 1
-        # actually attributes precede declarations; handle by reordering: if block starts with # then read next decl
+        # attributes precede declarations: if block starts with #, collect any further attributes and the following declaration
         text = "\n".join(block)
         if text.lstrip().startswith("#") and "pub " not in text:
-            # read the following declaration lines
             while i < len(lines):
                 ln = lines[i].rstrip()
-                if not ln.strip():
+                ls = ln.strip()
+                if not ls or ls.startswith("#derive("):
                     i += 1
                     continue
                 block.append(ln)
@@ -320,7 +316,8 @@ def parse_mbti_reliable(path: Path, package: str):
                     block.append(lines[i].rstrip())
                     depth += lines[i].count("{") - lines[i].count("}")
                     i += 1
-                break
+                if not ls.startswith("#"):
+                    break
             text = "\n".join(block)
         if not re.search(r"^pub", text, re.M):
             continue
@@ -339,6 +336,14 @@ PACKAGES = [
         "mbti": ROOT / "src" / "pkg.generated.mbti",
         "sources": sorted(p for p in (ROOT / "src").glob("*.mbt") if not p.name.endswith(("_test.mbt", "_wbtest.mbt"))),
         "description": "Root package. Typed keys, lifetimes and qualifiers, modules, containers, scopes, lifecycle hooks, providers and structured errors.",
+    },
+    {
+        "slug": "moondi-codegen",
+        "name": "codegen",
+        "path": "moonbitstack/moondi/codegen",
+        "mbti": ROOT / "src" / "codegen" / "pkg.generated.mbti",
+        "sources": sorted(p for p in (ROOT / "src" / "codegen").glob("*.mbt") if not p.name.endswith(("_test.mbt", "_wbtest.mbt"))),
+        "description": "Reusable @moonast/gen.Generator library parsing #di.{module,provide,inject,decorate}, running compile-time Tarjan SCC validation, exporting DOT/Mermaid/JSON, and emitting zero-hash-lookup StaticApp structs and .mbtp proofs.",
     },
     {
         "slug": "moondi-laws",
@@ -450,7 +455,12 @@ def load_packages():
         expected = 0
         for raw in text.splitlines():
             s = raw.strip()
-            if re.match(r"^pub (?:async )?fn\b", s) or re.match(r"^pub(?:\([a-z]+\))?\s+(?:struct|enum|suberror)\s+\w", s) or re.match(r"^pub\s+type\s+\w", s) or re.match(r"^pub\s+impl\s", s):
+            if (
+                re.match(r"^pub (?:async )?fn\b", s)
+                or re.match(r"^pub(?:\([a-z]+\))?\s+(?:struct|enum|suberror|trait)\s+\w", s)
+                or re.match(r"^pub\s+type\s+\w", s)
+                or re.match(r"^pub\s+impl\s", s)
+            ):
                 expected += 1
         if expected != len(spec["entries"]):
             raise SystemExit(f"API coverage mismatch for {spec['name']}: {expected} declarations in mbti, {len(spec['entries'])} entries generated")
@@ -461,6 +471,7 @@ CATEGORY_ORDER = [
     ("function", "Values"),
     ("error", "Errors"),
     ("type", "Types"),
+    ("trait", "Traits"),
     ("method", "Methods"),
     ("alias", "Type aliases"),
     ("impl", "Trait implementations"),
@@ -593,6 +604,7 @@ pub fn generated_module() -&gt; @moondi.Module {{ ... }}</code></pre>
           <p class="lead">Generated from each package's <code>pkg.generated.mbti</code> and the <code>///</code> documentation in source by <code>scripts/gen_api.py</code>. {entry_count} public declarations across the container package and the proof package, plus the <code>cmd/di</code> executable.</p>
           <div class="api-pkg-bar">
             <a class="api-pkg-pill" href="#pkg-moondi">moonbitstack/moondi</a>
+            <a class="api-pkg-pill" href="#pkg-moondi-codegen">moonbitstack/moondi/codegen</a>
             <a class="api-pkg-pill" href="#pkg-moondi-laws">moonbitstack/moondi/laws</a>
             <a class="api-pkg-pill" href="#pkg-cmd-di">moonbitstack/moondi/cmd/di</a>
           </div>

@@ -3,10 +3,15 @@ package "moonbitstack/moondi"
 
 import {
   "moonbitlang/core/debug",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonward",
 }
 
 // Values
 pub fn di_module() -> Module
+
+pub fn is_captive(Lifetime, Lifetime) -> Bool
 
 #callsite(autofill(loc))
 pub fn[T] key(String, qualifier? : Qualifier, loc~ : SourceLoc) -> Key[T]
@@ -14,6 +19,9 @@ pub fn[T] key(String, qualifier? : Qualifier, loc~ : SourceLoc) -> Key[T]
 pub fn lifetime_rank(Lifetime) -> Int32
 
 pub fn[K, V] map_key(String) -> MapKey[K, V]
+
+#callsite(autofill(loc))
+pub fn[T] named_key(String, String, loc~ : SourceLoc) -> NamedKey[T]
 
 pub fn[T] set_key(String) -> SetKey[T]
 
@@ -26,8 +34,14 @@ pub(all) suberror DiError {
   CaptiveDependency(holder~ : String, holder_life~ : Lifetime, captive~ : String, captive_life~ : Lifetime, loc~ : SourceLoc)
   AsyncInSyncResolve(key~ : String, loc~ : SourceLoc)
   HookFailed(phase~ : String, key~ : String, cause~ : Error)
+  StartTimeout(hook~ : String, timeout_ms~ : Int32, loc~ : SourceLoc)
+  StopTimeout(hook~ : String, timeout_ms~ : Int32, loc~ : SourceLoc)
+  MaxDepthExceeded(key~ : String, depth~ : Int32, max_depth~ : Int32, loc~ : SourceLoc)
+  OverrideForbidden(key~ : String, loc~ : SourceLoc)
+  ScopeRankMismatch(key~ : String, required_rank~ : Int32, scope_rank~ : Int32, loc~ : SourceLoc)
 }
 pub impl Show for DiError
+pub impl @moonward.ErrorClassified for DiError
 
 // Types and methods
 pub(all) struct AsyncProvider[T] {
@@ -37,17 +51,66 @@ pub(all) struct AsyncProvider[T] {
   teardown : async (T, Error?) -> Unit
 }
 
+#derive(@debug.Debug)
+pub(all) struct CaptiveIssue {
+  holder : String
+  holder_life : Lifetime
+  captive : String
+  captive_life : Lifetime
+  loc : SourceLoc
+}
+
 type Container
+pub fn Container::config(Self) -> ContainerConfig
 pub fn Container::of(Array[Module]) -> Self raise DiError
-pub fn Container::open_scope(Self) -> Scope
+#callsite(autofill(loc))
+pub fn Container::of_with(Array[Module], config? : ContainerConfig, start_timeout_ms? : Int32, stop_timeout_ms? : Int32, strict_check? : Bool, allow_override? : Bool, max_depth? : Int32, hook? : &ResolveHook, clock? : &@moonsync.Clock, loc~ : SourceLoc) -> Self raise DiError
+pub fn Container::open_scope(Self, rank? : Int32) -> Scope
 pub fn[R] Container::run(Self, (Scope) -> R raise) -> R raise
 pub async fn[R] Container::run_async(Self, async (Scope) -> R) -> R
 pub async fn Container::start(Self) -> Unit
 pub async fn Container::stop(Self, failure? : Error) -> Unit
 #callsite(autofill(loc))
-pub fn[T] Container::with_override(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, teardown? : (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
+pub fn[T] Container::try_with_override(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, teardown? : (T, Error?) -> Unit, policy? : OverridePolicy, loc~ : SourceLoc) -> Self raise DiError
+pub fn Container::with_clock(Self, &@moonsync.Clock) -> Self
+pub fn Container::with_hook(Self, &ResolveHook) -> Self
 #callsite(autofill(loc))
-pub fn[T] Container::with_value(Self, Key[T], T, loc~ : SourceLoc) -> Self
+pub fn[T] Container::with_override(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, teardown? : (T, Error?) -> Unit, policy? : OverridePolicy, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T] Container::with_value(Self, Key[T], T, policy? : OverridePolicy, loc~ : SourceLoc) -> Self
+pub impl @moonsync.AsyncClosable for Container
+pub impl @moonsync.Closable for Container
+
+#derive(Eq, @debug.Debug)
+pub(all) struct ContainerConfig {
+  start_timeout_ms : Int32
+  stop_timeout_ms : Int32
+  strict_check : Bool
+  allow_override : Bool
+  max_depth : Int32
+}
+pub fn ContainerConfig::default() -> Self
+pub fn ContainerConfig::new(start_timeout_ms? : Int32, stop_timeout_ms? : Int32, strict_check? : Bool, allow_override? : Bool, max_depth? : Int32) -> Self
+#callsite(autofill(loc))
+pub fn ContainerConfig::resolve(base? : Self, config? : Self, start_timeout_ms? : Int32, stop_timeout_ms? : Int32, strict_check? : Bool, allow_override? : Bool, max_depth? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn ContainerConfig::resolve_traced(base? : Self, config? : Self, start_timeout_ms? : Int32, stop_timeout_ms? : Int32, strict_check? : Bool, allow_override? : Bool, max_depth? : Int32, wins? : @moonknob.Wins, clash? : @moonknob.OnClash[Self], loc~ : SourceLoc) -> (Self, @moonknob.Provenance)
+pub fn ContainerConfig::schema() -> @moonknob.KnobSchema
+pub impl Default for ContainerConfig
+pub impl @moonknob.Mergeable for ContainerConfig
+
+type Factory[A, T]
+pub fn[A, T] Factory::create(Self[A, T], A) -> T raise
+pub fn[A, T] Factory::new(Scope, (Scope, A) -> T raise) -> Self[A, T]
+
+#derive(@debug.Debug)
+pub(all) struct GraphReport {
+  cycles : Array[Array[String]]
+  missing : Array[MissingIssue]
+  captives : Array[CaptiveIssue]
+  dead_bindings : Array[String]
+}
+pub fn GraphReport::is_ok(Self) -> Bool
 
 type Key[T]
 pub fn[T] Key::id(Self[T]) -> Int32
@@ -57,33 +120,97 @@ pub fn[T] Key::name(Self[T]) -> String
 pub fn[T] Key::new(String, qualifier? : Qualifier, loc~ : SourceLoc) -> Self[T]
 pub fn[T] Key::qualifier(Self[T]) -> Qualifier
 
+type Lazy[T]
+pub fn[T] Lazy::from_fn(() -> T raise) -> Self[T]
+pub fn[T] Lazy::get(Self[T]) -> T raise
+pub async fn[T] Lazy::get_async(Self[T]) -> T
+pub fn[T] Lazy::is_resolved(Self[T]) -> Bool
+#callsite(autofill(loc))
+pub fn[T] Lazy::new(Scope, Key[T], loc~ : SourceLoc) -> Self[T]
+pub fn[T] Lazy::peek(Self[T]) -> T?
+
 #derive(Compare, Eq, Hash, @debug.Debug)
 pub(all) enum Lifetime {
   Singleton
   Scoped
   Transient
+  Custom(rank~ : Int32, name~ : String)
 }
+pub fn Lifetime::label(Self) -> String
 
 type MapKey[K, V]
 pub fn[K, V] MapKey::id(Self[K, V]) -> Int32
 pub fn[K, V] MapKey::name(Self[K, V]) -> String
 pub fn[K, V] MapKey::new(String) -> Self[K, V]
 
+#derive(@debug.Debug)
+pub(all) struct MissingIssue {
+  from : String
+  missing_id : Int32
+  kind : String
+  loc : SourceLoc
+}
+
 type Module
 pub fn Module::check(Self) -> Unit raise DiError
-pub fn[T] Module::decorate(Self, Key[T], (T, Scope) -> T raise) -> Self
-pub fn[K : Hash + Eq, V] Module::into_map(Self, MapKey[K, V], K, (Scope) -> V raise) -> Self
-pub fn[T] Module::into_set(Self, SetKey[T], (Scope) -> T raise) -> Self
+pub fn Module::check_all(Self) -> GraphReport
+#callsite(autofill(loc))
+pub fn[T] Module::decorate(Self, Key[T], (T, Scope) -> T raise, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T] Module::decorate_async(Self, Key[T], async (T, Scope) -> T, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[K : Hash + Eq, V] Module::into_map(Self, MapKey[K, V], K, (Scope) -> V raise, lifetime? : Lifetime, deps? : Array[Int32], teardown? : (V, Error?) -> Unit, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T] Module::into_set(Self, SetKey[T], (Scope) -> T raise, lifetime? : Lifetime, deps? : Array[Int32], teardown? : (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn Module::lifecycle(Self, String, on_start~ : async (Scope) -> Unit, on_stop~ : async (Error?) -> Unit, deps? : Array[Int32], loc~ : SourceLoc) -> Self
+pub fn[T] Module::mark_root(Self, Key[T]) -> Self
 pub fn Module::new() -> Self
-pub fn Module::on_start(Self, String, async (Scope) -> Unit) -> Self
-pub fn Module::on_stop(Self, String, async (Error?) -> Unit) -> Self
+#callsite(autofill(loc))
+pub fn Module::on_start(Self, String, async (Scope) -> Unit, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn Module::on_stop(Self, String, async (Error?) -> Unit, loc~ : SourceLoc) -> Self
 #callsite(autofill(loc))
 pub fn[T] Module::provide(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, deps? : Array[Int32], teardown? : (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
 #callsite(autofill(loc))
 pub fn[T] Module::provide_async(Self, Key[T], async (Scope) -> T, lifetime? : Lifetime, deps? : Array[Int32], teardown? : async (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T : @moonsync.AsyncClosable] Module::provide_async_closable(Self, Key[T], async (Scope) -> T, lifetime? : Lifetime, deps? : Array[Int32], loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T : @moonsync.Closable] Module::provide_closable(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, deps? : Array[Int32], loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[C] Module::provide_config(Self, Key[C], C, prov_key? : Key[@moonknob.Provenance], provenance? : @moonknob.Provenance, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[A, T] Module::provide_factory(Self, Key[Factory[A, T]], (Scope, A) -> T raise, lifetime? : Lifetime, deps? : Array[Int32], loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T] Module::provide_lazy(Self, Key[Lazy[T]], Key[T], lifetime? : Lifetime, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T : Lifecycle] Module::provide_lifecycle(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, deps? : Array[Int32], teardown? : (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T : Lifecycle] Module::provide_lifecycle_async(Self, Key[T], async (Scope) -> T, lifetime? : Lifetime, deps? : Array[Int32], teardown? : async (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
 pub fn Module::to_dot(Self) -> String
 pub fn Module::to_graph_json(Self) -> String
+pub fn Module::to_mermaid(Self) -> String
+#callsite(autofill(loc))
+pub fn[T] Module::try_provide(Self, Key[T], (Scope) -> T raise, lifetime? : Lifetime, deps? : Array[Int32], teardown? : (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
+#callsite(autofill(loc))
+pub fn[T] Module::try_provide_async(Self, Key[T], async (Scope) -> T, lifetime? : Lifetime, deps? : Array[Int32], teardown? : async (T, Error?) -> Unit, loc~ : SourceLoc) -> Self
 pub impl Add for Module
+
+type NamedKey[T]
+pub fn[T] NamedKey::as_key(Self[T]) -> Key[T]
+pub fn[T] NamedKey::id(Self[T]) -> Int32
+pub fn[T] NamedKey::label(Self[T]) -> String
+pub fn[T] NamedKey::name(Self[T]) -> String
+#callsite(autofill(loc))
+pub fn[T] NamedKey::new(String, String, loc~ : SourceLoc) -> Self[T]
+pub fn[T] NamedKey::tag(Self[T]) -> String
+
+#derive(Compare, Eq, Hash, @debug.Debug)
+pub(all) enum OverridePolicy {
+  BypassDecorators
+  KeepDecorators
+}
 
 pub(all) struct Provider[T] {
   lifetime : Lifetime
@@ -102,15 +229,27 @@ pub(all) enum Qualifier {
 type Scope
 #alias("_[_]")
 pub fn[T] Scope::at(Self, Key[T]) -> T raise
+pub fn Scope::child(Self, rank? : Int32) -> Self
 pub fn Scope::close(Self, failure? : Error) -> Unit
 pub async fn Scope::close_async(Self, failure? : Error) -> Unit
+pub fn[A, T] Scope::factory(Self, (Self, A) -> T raise) -> Factory[A, T]
 #callsite(autofill(loc))
 pub fn[T] Scope::get(Self, Key[T], loc~ : SourceLoc) -> T raise
 #callsite(autofill(loc))
 pub async fn[T] Scope::get_async(Self, Key[T], loc~ : SourceLoc) -> T
 pub fn[K : Hash + Eq, V] Scope::get_map(Self, MapKey[K, V]) -> Map[K, V] raise
+#callsite(autofill(loc))
+pub fn[T] Scope::get_optional(Self, Key[T], loc~ : SourceLoc) -> T? raise
+#callsite(autofill(loc))
+pub async fn[T] Scope::get_optional_async(Self, Key[T], loc~ : SourceLoc) -> T?
 pub fn[T] Scope::get_set(Self, SetKey[T]) -> Array[T] raise
+#callsite(autofill(loc))
+pub fn[T] Scope::lazy_of(Self, Key[T], loc~ : SourceLoc) -> Lazy[T]
+pub fn Scope::parent(Self) -> Self?
+pub fn Scope::rank(Self) -> Int32
 pub fn[T] Scope::try_get(Self, Key[T]) -> T?
+pub impl @moonsync.AsyncClosable for Scope
+pub impl @moonsync.Closable for Scope
 
 type SetKey[T]
 pub fn[T] SetKey::id(Self[T]) -> Int32
@@ -118,6 +257,19 @@ pub fn[T] SetKey::name(Self[T]) -> String
 pub fn[T] SetKey::new(String) -> Self[T]
 
 // Type aliases
+pub type AsyncDecorator[T] = async (T, Scope) -> T
+
 pub type Decorator[T] = (T, Scope) -> T raise
 
 // Traits
+pub(open) trait Lifecycle {
+  async fn on_start(Self, Scope) -> Unit
+  async fn on_stop(Self, Error?) -> Unit
+}
+
+pub(open) trait ResolveHook {
+  fn on_resolve(Self, key~ : String, lifetime~ : Lifetime) -> Unit = _
+  fn on_cache_hit(Self, key~ : String, lifetime~ : Lifetime) -> Unit = _
+  fn on_built(Self, key~ : String, lifetime~ : Lifetime, elapsed_us~ : Int64) -> Unit = _
+  fn on_teardown(Self, key~ : String, failed~ : Bool) -> Unit = _
+}

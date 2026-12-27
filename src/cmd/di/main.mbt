@@ -1,140 +1,152 @@
 ///|
-priv struct DiNode {
-  key_name : String
-  fn_name : String
-  ty : String
-  lifetime : String
-  deps : Array[String]
-  file : String
+fn build_spec() -> @mooncli.Spec {
+  @mooncli.Spec::of(
+    "moondi",
+    version="0.3.0",
+    about="Compile-time #di.* DAG validator, graph exporter, and StaticApp code generator.",
+    flags=[
+      @mooncli.FlagSpec::of(
+        "check",
+        long="check",
+        about="Validate graph or verify generated output is up to date",
+      ),
+      @mooncli.FlagSpec::of(
+        "dump_dot",
+        long="dump-dot",
+        about="Print Graphviz DOT dependency graph",
+      ),
+      @mooncli.FlagSpec::of(
+        "dump_mermaid",
+        long="dump-mermaid",
+        about="Print Mermaid flowchart TD dependency graph",
+      ),
+      @mooncli.FlagSpec::of(
+        "dump_json",
+        long="dump-json",
+        about="Print JSON dependency graph",
+      ),
+      @mooncli.FlagSpec::of(
+        "dump_proof",
+        long="dump-proof",
+        about="Print .mbtp topological rank proof predicates",
+      ),
+      @mooncli.FlagSpec::of(
+        "static",
+        long="static",
+        about="Emit zero-hash-lookup StaticApp alongside dynamic Module",
+      ),
+    ],
+    options=[
+      @mooncli.OptSpec::of(
+        "output",
+        short='o',
+        long="output",
+        about="Write generated MoonBit wiring source to path",
+      ),
+      @mooncli.OptSpec::of(
+        "dir",
+        short='C',
+        long="dir",
+        about="Base directory for resolving relative paths",
+      ),
+      @mooncli.OptSpec::of(
+        "proof_out",
+        long="proof-out",
+        about="Write generated .mbtp topology proof to path",
+      ),
+    ],
+    positionals=[
+      @mooncli.ArgSpec::of(
+        "inputs",
+        about="MoonBit source files with #di.* annotations",
+        required=true,
+        multiple=true,
+      ),
+    ],
+  )
 }
 
 ///|
-priv struct DiGenerator {}
-
-///|
-fn parse_lifetime_rank(life : String) -> Int32 {
-  match life {
-    "Singleton" => 0
-    "Scoped" => 1
-    "Transient" => 2
-    _ => 1
+fn resolve_path(dir : String?, path : String) -> String {
+  let abs = path.has_prefix("/") ||
+    path.has_prefix("\\") ||
+    (path.length() > 1 && path.get_char(1) is Some(':'))
+  match dir {
+    Some(d) if !abs => "\{d}/\{path}"
+    _ => path
   }
-}
-
-///|
-fn collect_nodes(decls : Array[@gen.Decl]) -> Array[DiNode] raise {
-  let provide_spec = @attr.Spec::new("di.provide")
-    .optional("key", @attr.Kind::Str)
-    .optional("lifetime", @attr.Kind::Str)
-    .optional("qualifier", @attr.Kind::Str)
-  let nodes : Array[DiNode] = []
-  for decl in decls {
-    if decl is Func(owner=None, name~, params~, returns~, attrs~, file~, ..) {
-      if @attr.find(attrs, "di.provide") is Some(a) {
-        let args = provide_spec.bind(a, file~)
-        let key_name = match args.str("key") {
-          Some(k) => k
-          None => name
-        }
-        let lifetime = match args.str("lifetime") {
-          Some(l) => l
-          None => "Scoped"
-        }
-        let ty = match returns {
-          Some(r) => r
-          None => "Unit"
-        }
-        let deps : Array[String] = []
-        for p in params {
-          if p.name is Some(pname) {
-            deps.push(pname)
-          }
-        }
-        nodes.push({ key_name, fn_name: name, ty, lifetime, deps, file, })
-      }
-    }
-  }
-  nodes
-}
-
-///|
-fn validate_nodes(nodes : Array[DiNode]) -> Unit raise {
-  let by_key : Map[String, DiNode] = Map([])
-  for n in nodes {
-    by_key[n.key_name] = n
-  }
-  // Check captive dependencies.
-  for n in nodes {
-    for d in n.deps {
-      if by_key.get(d) is Some(dep) {
-        if parse_lifetime_rank(n.lifetime) < parse_lifetime_rank(dep.lifetime) {
-          fail(
-            "captive dependency in \{n.file}: \{n.key_name} (\{n.lifetime}) cannot depend on \{dep.key_name} (\{dep.lifetime})",
-          )
-        }
-      }
-    }
-  }
-  // Check cycles.
-  let state : Map[String, Int32] = Map([])
-  fn dfs(k : String) -> Unit raise {
-    match state.get(k) {
-      Some(2) => return
-      Some(1) => fail("circular dependency involving `\{k}`")
-      _ => ()
-    }
-    guard by_key.get(k) is Some(n) else { return }
-    state[k] = 1
-    for d in n.deps {
-      dfs(d)
-    }
-    state[k] = 2
-  }
-  for n in nodes {
-    dfs(n.key_name)
-  }
-}
-
-///|
-impl @gen.Generator for DiGenerator with fn name(_self) {
-  "moondi"
-}
-
-///|
-impl @gen.Generator for DiGenerator with fn generate(_self, decls) {
-  let nodes = collect_nodes(decls)
-  validate_nodes(nodes)
-  let out : Array[@quote.Code] = []
-  for n in nodes {
-    let key_ident = @quote.ident("\{n.key_name}_key")
-    let key_str = @quote.string(n.key_name)
-    let ty_tpl = @quote.ty(n.ty)
-    let tpl = @quote.items(
-        "pub let $key_ident : @moondi.Key[$T] = @moondi.key($name)",
-      )
-      .set("key_ident", key_ident)
-      .set("T", ty_tpl.render())
-      .set("name", key_str)
-    out.push(tpl.render())
-  }
-  let mut body = "@moondi.Module::new()"
-  for n in nodes {
-    let args = n.deps.map(d => "scope[\{d}_key]").join(", ")
-    let call_expr = if args == "" {
-      "\{n.fn_name}()"
-    } else {
-      "\{n.fn_name}(\{args})"
-    }
-    body = "\{body}.provide(\{n.key_name}_key, scope => \{call_expr}, lifetime=\{n.lifetime})"
-  }
-  let mod_tpl = @quote.items(
-    "pub fn generated_module() -> @moondi.Module { $body }",
-  ).set("body", @quote.expr(body).render())
-  out.push(mod_tpl.render())
-  @quote.join(out)
 }
 
 ///|
 async fn main {
-  @cli.run(DiGenerator::{ }, @env.args())
+  let raw_args = @env.args()
+  let argv : Array[String] = []
+  for i in 1..<raw_args.length() {
+    argv.push(raw_args[i])
+  }
+  let spec = build_spec()
+  match spec.parse(argv[:]) {
+    Help(text) | Version(text) => println(text)
+    Complete(items) =>
+      for c in items {
+        println(c.value)
+      }
+    Run(res) => {
+      let dir = res.get_string("dir")
+      let inputs = res.get_strings("inputs").map(p => resolve_path(dir, p))
+      let sources : Array[(String, String)] = []
+      for p in inputs {
+        sources.push((p, @fs.read_file(p).text()))
+      }
+      let graph = @codegen.analyze_sources(sources)
+      let dump_dot = res.flag("dump_dot")
+      let dump_mermaid = res.flag("dump_mermaid")
+      let dump_json = res.flag("dump_json")
+      let dump_proof = res.flag("dump_proof")
+      if dump_dot {
+        println(graph.to_dot())
+      }
+      if dump_mermaid {
+        println(graph.to_mermaid())
+      }
+      if dump_json {
+        println(graph.to_graph_json())
+      }
+      if dump_proof {
+        println(@codegen.render_topo_proof(graph))
+      }
+      if res.get_string("proof_out") is Some(pout) {
+        @fs.write_file(
+          resolve_path(dir, pout),
+          @codegen.render_topo_proof(graph),
+        )
+      }
+      let check_mode = res.flag("check")
+      let emit_static = res.flag("static")
+      if res.get_string("output") is Some(out_raw) {
+        let out_path = resolve_path(dir, out_raw)
+        let generator = @codegen.DiGenerator::new(emit_static~)
+        let rendered = @gen.render(generator, sources)
+        @gen.verify_generated_source(rendered, file=out_path)
+        if check_mode {
+          let current = if @fs.exists(out_path) {
+            @fs.read_file(out_path).text()
+          } else {
+            ""
+          }
+          if @cli.normalize_lf(current) != @cli.normalize_lf(rendered) {
+            fail("\{out_path} is out of date with its inputs")
+          }
+        } else {
+          @fs.write_file(out_path, rendered)
+        }
+      } else if check_mode &&
+        !dump_dot &&
+        !dump_mermaid &&
+        !dump_json &&
+        !dump_proof {
+        println("moondi: ok (\{graph.nodes.length()} bindings)")
+      }
+    }
+  }
 }

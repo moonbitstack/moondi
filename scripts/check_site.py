@@ -219,7 +219,11 @@ def check_api_coverage() -> None:
     api = read(DOCS / "api.html")
     api_symbols = set(re.findall(r'class="api-entry" id="[^"]+" data-symbol="([^"]+)"', api))
     expected_functions = 0
-    for mbti in [ROOT / "src" / "pkg.generated.mbti", ROOT / "src" / "laws" / "pkg.generated.mbti"]:
+    for mbti in [
+        ROOT / "src" / "pkg.generated.mbti",
+        ROOT / "src" / "codegen" / "pkg.generated.mbti",
+        ROOT / "src" / "laws" / "pkg.generated.mbti",
+    ]:
         if not mbti.is_file():
             fail(f"missing {mbti.relative_to(ROOT)}")
             continue
@@ -230,7 +234,7 @@ def check_api_coverage() -> None:
             if m:
                 symbol = m.group(1)
             if symbol is None:
-                m = re.match(r"^pub(?:\([a-z]+\))?\s+(?:struct|enum|suberror)\s+([A-Za-z0-9_]+)", line)
+                m = re.match(r"^pub(?:\([a-z]+\))?\s+(?:struct|enum|suberror|trait)\s+([A-Za-z0-9_]+)", line)
                 if m:
                     symbol = m.group(1)
             if symbol is None:

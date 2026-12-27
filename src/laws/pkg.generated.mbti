@@ -4,11 +4,23 @@ package "moonbitstack/moondi/laws"
 // Values
 pub fn can_depend(Int32, Int32) -> Bool
 
+pub fn can_depend_rank(Int32, Int32) -> Bool
+
+pub fn check_lifo_involution(Int32, Int32, Int32) -> Bool
+
+pub fn check_multilevel_non_captive(Int32, Int32, Int32) -> Bool
+
 pub fn check_scope_nesting(Int32, Int32) -> Bool
 
 pub fn lifetime_rank(Int32) -> Int32
 
+pub fn lifo_index(Int32, Int32) -> Int32
+
 pub fn normalize_rank(Int32) -> Int32
+
+pub fn topo_rank_acyclic(Int32, Int32) -> Bool
+
+pub fn topo_rank_no_three_cycle(Int32, Int32, Int32) -> Bool
 
 // Errors
 

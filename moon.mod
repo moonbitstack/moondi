@@ -1,10 +1,14 @@
 name = "moonbitstack/moondi"
 
-version = "0.2.1"
+version = "0.3.0"
 
 import {
-  "moonbitstack/moonast@0.5.0",
   "moonbitlang/async@0.22.11",
+  "moonbitstack/moonast@0.6.0",
+  "moonbitstack/moonknob@0.5.0",
+  "moonbitstack/mooncli@0.4.0",
+  "moonbitstack/moonsync@0.3.2",
+  "moonbitstack/moonward@0.4.2",
 }
 
 readme = "README.md"
@@ -25,6 +29,12 @@ keywords = [
   "guice",
   "dagger",
   "wire",
+  "uber-fx",
+  "singleflight",
+  "tarjan",
+  "static-di",
+  "raii",
+  "scoped",
 ]
 
 description = "Type-safe heterogeneous dependency injection container, lifecycle scopes, and compile-time DAG wiring for MoonBit."

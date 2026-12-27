@@ -13,13 +13,13 @@
 
 ---
 
-`moondi` is a small dependency injection container for MoonBit built around three ideas:
+`moondi` is a type-safe dependency injection container, lifecycle scope manager, and compile-time DAG wiring toolkit for MoonBit built around three ideas:
 
-- **Typed heterogeneous keys without `Any`** — `Key[T]`, `SetKey[T]` and `MapKey[K, V]` are resolved through typed delivery slots instead of an untyped registry or unsafe casts.
-- **Scopes with real teardown semantics** — `Singleton`, `Scoped` and `Transient` lifetimes; scope cleanup runs in LIFO order and receives `Some(error)` on rollback or `None` on commit.
-- **Static graph validation** — `Module::check()` and the `cmd/di` generator reject missing bindings, circular dependencies and captive dependencies (`Singleton` capturing `Scoped`) with the source location.
+- **Typed heterogeneous keys without `Any`** — `Key[T]`, `NamedKey[T]`, `SetKey[T]`, `MapKey[K, V]`, `Lazy[T]`, and assisted `Factory[A, T]` resolve through typed delivery slots instead of an untyped registry or unsafe casts.
+- **Multi-level scopes with RAII and transactional lifecycle** — `Singleton`, `Scoped`, `Transient`, and `Custom(rank~, name~)` nested scopes via `Scope::child()`, `@moonsync.{Closable, AsyncClosable}` integration (`with_resource` / `with_resource_async`), LIFO error-aware teardown, and topological `Lifecycle` startup with automatic reverse rollback on partial failure.
+- **Single-pass Tarjan graph checks and zero-hash static AOT wiring** — `Module::check_all()` reports every cycle, captive dependency, dangling edge, and dead binding in one pass; `moonbitstack/moondi/codegen` and `cmd/di` validate `#di.{module,provide,inject,decorate}` at compile time and emit zero-hash-lookup `StaticApp` structs plus `.mbtp` topology rank proofs.
 
-It compiles for `wasm`, `wasm-gc`, `js` and `native`, and the root package depends only on `moonbitlang/core` plus `moonbitlang/async` for async providers.
+It compiles for `wasm`, `wasm-gc`, `js`, and `native`. All runtime DI stays cohesive in the root package `moonbitstack/moondi`, while compile-time AST parsing (`moonast`) and CLI parsing (`mooncli`) stay strictly isolated in `codegen` and `cmd/di`.
 
 ## Install
 
@@ -56,6 +56,33 @@ test "declared dependencies and scopes" {
 }
 ```
 
+Use `NamedKey[T]`, `Lazy[T]`, `Factory[A, T]`, `try_provide`, nested `Scope::child()`, and `@moonsync.with_resource`:
+
+```moonbit
+test "lazy, factory, try_provide, and nested scopes" {
+  let db_key = @moondi.named_key("db", "primary")
+  let heavy_key : @moondi.Key[String] = @moondi.key("heavy")
+  let job_factory_key : @moondi.Key[@moondi.Factory[String, String]] = @moondi.key("job")
+  let req_life = @moondi.Lifetime::Custom(rank=2, name="Request")
+  let req_key : @moondi.Key[String] = @moondi.key("req_id")
+  let defaults = @moondi.di_module().try_provide(db_key.as_key(), _ => "sqlite://default", lifetime=Singleton)
+  let app = @moondi.di_module()
+    .provide(db_key.as_key(), _ => "pg://main", lifetime=Singleton)
+    .provide(heavy_key, _ => "expensive")
+    .provide(req_key, _ => "req-1", lifetime=req_life)
+    .provide_factory(job_factory_key, (scope, id) => "\{id}@\{scope[db_key.as_key()]}", deps=[db_key.id()])
+  let container = @moondi.Container::of([app + defaults])
+  @moonsync.with_resource(container.open_scope(), parent => {
+    let lz = parent.lazy_of(heavy_key)
+    assert_false(lz.is_resolved())
+    assert_eq(parent[job_factory_key].create("j1"), "j1@pg://main")
+    @moonsync.with_resource(parent.child(), child => {
+      assert_eq(child[req_key], "req-1")
+    })
+  })
+}
+```
+
 Async providers coalesce concurrent resolutions of the same scoped key:
 
 ```moonbit
@@ -88,29 +115,31 @@ async test "singleflight" {
 
 | Area | Surface |
 |:--|:--|
-| Typed keys | `key`, `Key[T]`, `set_key`, `SetKey[T]`, `map_key`, `MapKey[K, V]`, `Qualifier` (`Default`, `Named`, `Tagged`) |
-| Lifetimes | `Lifetime` (`Singleton`, `Scoped`, `Transient`), `lifetime_rank` |
-| Modules | `di_module`, `Module::new`, `+` composition, `provide`, `provide_async`, `into_set`, `into_map`, `decorate` |
-| Container | `Container::of`, `with_value`, `with_override`, `open_scope`, `run`, `run_async`, `start`, `stop` |
-| Scopes | `Scope::get` (`scope[key]`), `try_get`, `get_async`, `get_set`, `get_map`, `close`, `close_async` |
-| Lifecycle | `on_start`, `on_stop`, error-aware `close(failure?)`, topological `start`/`stop` |
-| Diagnostics | `DiError` (`MissingBinding`, `CircularDependency`, `CaptiveDependency`, `AsyncInSyncResolve`, `HookFailed`), `Module::check`, `to_dot`, `to_graph_json` |
-| Codegen | `moonbitstack/moondi/cmd/di` with `#di.provide` |
-| Proofs | `moonbitstack/moondi/laws` with `moon prove src/laws` |
+| Typed keys | `key`, `Key[T]`, `named_key`, `NamedKey[T]`, `set_key`, `SetKey[T]`, `map_key`, `MapKey[K, V]`, `Qualifier` (`Default`, `Named`, `Tagged`) |
+| Deferred & assisted | `Lazy[T]` (`lazy_of`, `provide_lazy`, `get`, `get_async`), `Factory[A, T]` (`factory`, `provide_factory`, `create`) |
+| Lifetimes | `Lifetime` (`Singleton`, `Scoped`, `Transient`, `Custom(rank~, name~)`), `lifetime_rank`, `is_captive` |
+| Modules | `di_module`, `Module::new`, `+` composition, `provide`, `try_provide`, `provide_async`, `try_provide_async`, `into_set`, `into_map`, `decorate`, `decorate_async`, `provide_closable`, `provide_config`, `provide_lifecycle` |
+| Container & config | `Container::of`, `of_with`, `ContainerConfig` (`@moonknob.Merge`), `with_value`, `with_override`, `try_with_override`, `OverridePolicy`, `with_hook`, `with_clock`, `open_scope`, `run`, `run_async`, `start`, `stop` |
+| Scopes & RAII | `Scope::get` (`scope[key]`), `try_get`, `get_optional`, `get_async`, `get_optional_async`, `get_set`, `get_map`, `child`, `close`, `close_async`, `@moonsync.{Closable, AsyncClosable}` |
+| Lifecycle & tracing | `pub(open) trait Lifecycle` (topological start + automatic reverse rollback on failure/timeout), `pub(open) trait ResolveHook`, `on_start`, `on_stop` |
+| Diagnostics | `DiError` (`@moonward.ErrorClassified`), `Module::check`, `Module::check_all` (single-pass Tarjan SCC `GraphReport`), `to_dot`, `to_mermaid`, `to_graph_json` |
+| Codegen & CLI | `moonbitstack/moondi/codegen` (`DiGenerator`, `render_static_app`, `render_topo_proof`), `moonbitstack/moondi/cmd/di` (`#di.{module,provide,inject,decorate}`, `--dump-dot`, `--dump-mermaid`, `--dump-json`, `--check`, `--static`) |
+| Proofs | `moonbitstack/moondi/laws` with `moon prove src/laws` (Z3 acyclicity, LIFO involution, and multi-level non-captive rank proofs) |
 
 ## Lifetimes
 
 | Lifetime | Scope of an instance | Teardown |
 |:--|:--|:--|
-| `Singleton` | One per `Container`, shared across all scopes | `Container::stop` |
-| `Scoped` | One per `Scope` (request, task or test case) | `Scope::close` / `Scope::close_async` |
-| `Transient` | A fresh value on every resolution | Owning scope's `close` |
+| `Singleton` | One per `Container`, shared across all scopes | `Container::stop` / `Closable::close_sync` |
+| `Scoped` | One per rank-1 `Scope` (reused by child scopes) | `Scope::close` / `Scope::close_async` |
+| `Custom(rank~, name~)` | One per matching nested `Scope::child(rank~)` | Owning nested scope's `close` |
+| `Transient` | A fresh value on every resolution | Active scope's `close` |
 
-A binding may depend on the same lifetime or a shorter-lived one (`Singleton <= Scoped <= Transient`). `Module::check()` rejects a longer-lived binding that captures a shorter-lived dependency.
+A cached binding may only depend on an equal or lower rank (`Singleton(0) <= Tenant(1) <= Request(2) <= Step(3) < Transient`). Both `Module::check()` and runtime resolution reject captive dependencies.
 
 ## Documentation and examples
 
-- [Guide](https://moonbitstack.github.io/moondi/guide.html) — a progressive tour from the first key to static graph checks.
+- [Guide](https://moonbitstack.github.io/moondi/guide.html) — a progressive tour from the first key to static graph checks and AOT codegen.
 - [API reference](https://moonbitstack.github.io/moondi/api.html) — every public declaration generated from `pkg.generated.mbti` and source docs.
 - [Wiring Bench](https://moonbitstack.github.io/moondi/demo.html) — browser demo running the library compiled to JavaScript.
 - [Agent skill](docs/skills/moondi/SKILL.md) — concise usage notes for coding agents.
@@ -127,7 +156,7 @@ A binding may depend on the same lifetime or a shorter-lived one (`Singleton <= 
 
 ## Conformance
 
-CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering four-target `moon test --target all`, `moon prove src/laws` formal invariants.
+CI verifies all targets on `ubuntu-26.04`, `macos-26`, and `windows-2025`, and runs a parallel `conformance` job covering four-target `moon test --target all`, native CLI and examples, browser JS smoke tests, and `moon prove src/laws` formal invariants.
 
 ## License
 

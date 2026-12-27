@@ -1,6 +1,9 @@
 import {
   "moonbitlang/core/debug",
   "moonbitlang/async",
+  "moonbitstack/moonknob",
+  "moonbitstack/moonsync",
+  "moonbitstack/moonward",
 }
 
 options(

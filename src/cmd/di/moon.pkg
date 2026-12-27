@@ -1,9 +1,10 @@
 import {
   "moonbitlang/core/env",
-  "moonbitstack/moonast/attr",
+  "moonbitlang/async/fs",
   "moonbitstack/moonast/cli",
   "moonbitstack/moonast/gen",
-  "moonbitstack/moonast/quote",
+  "moonbitstack/mooncli",
+  "moonbitstack/moondi/codegen",
 }
 
 pkgtype(kind: "executable")

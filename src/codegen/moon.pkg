@@ -1,0 +1,6 @@
+import {
+  "moonbitlang/core/debug",
+  "moonbitstack/moonast/attr",
+  "moonbitstack/moonast/gen",
+  "moonbitstack/moonast/quote",
+}
