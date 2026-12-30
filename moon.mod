@@ -1,14 +1,14 @@
 name = "moonbitstack/moondi"
 
-version = "0.3.0"
+version = "0.3.1"
 
 import {
   "moonbitlang/async@0.22.11",
-  "moonbitstack/moonast@0.6.0",
-  "moonbitstack/moonknob@0.5.0",
-  "moonbitstack/mooncli@0.4.0",
-  "moonbitstack/moonsync@0.3.2",
-  "moonbitstack/moonward@0.4.2",
+  "moonbitstack/moonast@0.6.1",
+  "moonbitstack/moonknob@0.5.1",
+  "moonbitstack/mooncli@0.4.1",
+  "moonbitstack/moonsync@0.4.1",
+  "moonbitstack/moonward@0.5.1",
 }
 
 readme = "README.md"
